@@ -35,8 +35,8 @@ button, input, select, textarea { font-family: inherit; }
   --card: #ffffff;    /* boxes, buttons, fields */
   --panel: #ffffff;   /* the side panel when a word is selected */
   --hover: #f3eee4;   /* hover and pressed shading */
-  --soft: var(--soft)8dc;    /* faint dividers */
-  --line: var(--line)5c6;    /* light outlines */
+  --soft: #ece6da;    /* faint dividers */
+  --line: #d6cdbd;    /* light outlines */
 }
 
 /* One colour per language: cinnabar seal red, indigo, and celadon (they also differ in lightness, for colour-blind readers) */
@@ -433,8 +433,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid #000; outline-off
 #list {
   display: grid;
   /* at most 4 to a row (each card at least a quarter of the row), and fewer on smaller screens (each at least 170px) */
-  grid-template-columns: repeat(auto-fill, minmax(max(170px, calc((100% - 3 * 8px) / 4)), 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(max(170px, calc((100% - 3 * 14px) / 4)), 1fr));
+  gap: 14px;
 }
 
 .card {
@@ -460,7 +460,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid #000; outline-off
 /* Inside a card: the meaning as the headline, the Korean and Hanja below, then the romanization; the language dots
    sit in a column on the right edge */
 /* Every card is the same height: room for a two-line meaning (the longest a card shows) */
-.card { position: relative; display: flex; flex-direction: column; height: 100px; padding: 11px 30px 12px 12px; overflow: hidden; }
+.card { position: relative; display: flex; flex-direction: column; height: 108px; padding: 11px 30px 12px 12px; overflow: hidden; }
 .card .gloss { font-size: 16px; font-weight: 600; line-height: 1.2;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .card .gloss.borrowed { font-weight: 500; }
@@ -1279,7 +1279,7 @@ details.voices summary { cursor: pointer; }
 .rail-dots i.on { box-shadow: none; }
 .rail-dots i.on.lang-z { background: var(--zh); } .rail-dots i.on.lang-j { background: var(--ja); } .rail-dots i.on.lang-v { background: var(--vi); }
 /* with the panel folded, the list fits five cards to a row */
-@media (min-width: 641px) { body.panel-collapsed #list { grid-template-columns: repeat(auto-fill, minmax(max(170px, calc((100% - 4 * 8px) / 5)), 1fr)); } }
+@media (min-width: 641px) { body.panel-collapsed #list { grid-template-columns: repeat(auto-fill, minmax(max(170px, calc((100% - 4 * 14px) / 5)), 1fr)); } }
 @media (max-width: 640px) {
   #panel-toggle, #rail { display: none !important; }
 }
@@ -1518,9 +1518,9 @@ body.drawer-open { overflow: hidden; }
 .wa-read small + small { margin-left: 0; }
 
 /* ---------- Side panel: each language a rounded tile in its colour, white text ---------- */
-.lang-card[data-lang="ko"] { --bg: #000; } .lang-card[data-lang="zh"], .lang-card[data-lang="yue"] { --bg: var(--zh); }
+.lang-card[data-lang="ko"] { --bg: #4a4540; }   /* a warm charcoal, light enough that the near-black lip under it shows */ .lang-card[data-lang="zh"], .lang-card[data-lang="yue"] { --bg: var(--zh); }
 .lang-card[data-lang="ja"] { --bg: var(--ja); } .lang-card[data-lang="vi"] { --bg: var(--vi); }
-#detail .lang-card:not(.missing) { margin: 0 26px 8px; border: 0; border-radius: 10px; background: var(--bg); color: #fff; }
+#detail .lang-card:not(.missing) { margin: 0 26px 14px; border: 0; border-radius: 10px; background: var(--bg); color: #fff; }
 #detail .lang-card:not(.missing) .lang-label, #detail .lang-card:not(.missing) .lang-reading, #detail .lang-card:not(.missing) .lang-def,
 #detail .lang-card:not(.missing) .lang-status, #detail .lang-card:not(.missing) .lang-alt { color: #fff; }
 #detail .lang-card:not(.missing) .lang-alt, #detail .lang-card:not(.missing) .lang-status { opacity: 0.7; }
@@ -1624,7 +1624,7 @@ body.drawer-open { overflow: hidden; }
 }
 
 /* Cards off screen skip layout and painting, so a long jump through the alphabet stays quick */
-#list .card { content-visibility: auto; contain-intrinsic-size: auto 100px; }
+#list .card { content-visibility: auto; contain-intrinsic-size: auto 108px; }
 
 /* Word pages: About slides out beside the title only while the title is hovered (as in the gallery's top bar) */
 .page-bar .page-brand { display: flex; align-items: center; }
@@ -1715,3 +1715,197 @@ body.drawer-open { overflow: hidden; }
 @media (max-width: 640px) {
   .tl-event-yr { position: static; width: auto; margin-right: 6px; }
 }
+
+/* ---------- Phones: mobile fixes ---------- */
+@media (max-width: 640px) {
+  /* Top bar on two rows: the title, About and the view switch, then the search across the full width
+     (on one row the search was squeezed to a few letters) */
+  .topbar { flex-wrap: wrap; row-gap: 10px; padding: 10px 16px 12px; }
+  .topbar .brand { order: 1; margin-right: 0; }
+  .topbar .about-slot { display: flex; max-width: 90px; margin-left: 10px; opacity: 1; }
+  .topbar #about-open { height: 28px; padding: 0 10px; font-size: 12.5px; }
+  .topbar .view-switch { order: 2; margin-left: auto; }
+  .search-wrap { order: 3; flex: 1 1 100%; min-width: 0; }
+  #search { height: 38px; }
+  .search-wrap .dice { width: 42px; }
+
+  /* The alphabet scrolls sideways; its edges fade so it's clear there's more */
+  #az { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 22px), transparent 100%);
+        mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 22px), transparent 100%);
+        scroll-padding: 0 24px; }
+  #az { padding-left: 12px; }
+  #az button { min-width: 28px; height: 30px; }
+
+  /* Leaving for a word page or About closes the sheet's dimmed backdrop */
+  body.on-subpage #sheet-backdrop { display: none !important; }
+
+  /* Word page: the table stacks by language (one coloured block each, its readings character by character),
+     then the characters, instead of a 760px table that scrolls sideways */
+  .wa-section { overflow: visible; margin-left: 0; margin-right: 0; padding: 0; margin-top: 36px; }
+  .wa { display: flex; flex-wrap: wrap; min-width: 0; }
+  .wa-corner { display: none; }
+  .wa-k { order: 1; } .wa-z { order: 2; } .wa-j { order: 3; } .wa-v { order: 4; } .wa-char { order: 5; }
+  .wa-head, .wa-word { flex: 0 0 100%; }
+  .wa-head { padding: 16px 18px 0; border-radius: 12px 12px 0 0 !important; }
+  .wa-word { padding: 4px 18px 14px; }
+  .wa-written { font-size: 30px; }
+  .wa-mean { -webkit-line-clamp: 4; }
+  .wa-row { flex: 1 1 0; min-width: 72px; margin-bottom: 10px; padding: 10px 12px 14px; border-radius: 0 !important; }
+  .wa-row.wa-first { padding-left: 18px; border-bottom-left-radius: 12px !important; }
+  .wa-row.wa-last { border-bottom-right-radius: 12px !important; }
+  .wa-row::before { content: attr(data-ch); display: block; margin-bottom: 2px; font-size: 12px; opacity: 0.7; }
+  .wa-r { font-size: 16px; overflow-wrap: anywhere; }
+  /* a language without the word: one dashed note, no empty rows */
+  .wa-c.off.wa-row { display: none; }
+  .wa-c.off.wa-head { background: none; color: #8a8478; padding-bottom: 0; border: 1px dashed #cbc2b1; border-bottom: 0; }
+  .wa-c.off.wa-word { margin-bottom: 10px; background: none; border: 1px dashed #cbc2b1; border-top: 0; border-radius: 0 0 12px 12px; }
+  .wa-c.off .wa-none { margin-top: 4px; }
+  /* the characters: two to a row under the languages */
+  .wa-char { position: relative; flex: 1 1 calc(50% - 8px); margin-top: 8px; padding: 16px 12px 16px 0; }
+  .wa-big { font-size: 40px; }
+  .wa-tang { overflow-wrap: anywhere; }
+  /* the "Tang era" note opens inside the screen, from the card's left or right edge */
+  .wa-char .tang-term { position: static; }
+  .wa-char .tang-tip { left: 0; width: min(280px, calc(100vw - 32px)); max-width: none; }
+  .wa-char:nth-child(even of .wa-char) .tang-tip { left: auto; right: 0; }
+  body { overflow-x: clip; }
+  .wa-notes { position: static; max-width: none; }
+}
+
+
+/* ==========================================================================
+   Visual language ("hanji keys"): what you can press, what opens a menu, and what's only information
+   - Buttons and cards are keys: a cream face with no outline, standing on a thin stack of paper (a light top edge,
+     a cream layer, a fine dark line). They darken a little on hover and sink when pressed; a selected card stays pressed in.
+   - Toggles (the language filters): keys with coloured lettering; switched on, they fill with colour and press in.
+   - Fields and menus (search, Sort by): a thin outline and no key, like a form field; a menu ends in ⌄.
+   - Information: no face, no outline. Text under a thin rule.
+   - Links: underlined text ending in → (goes somewhere on the site) or ↗ (leaves it).
+   ========================================================================== */
+:root {
+  --key: #ede2cc;         /* a key's face: a warm hanji tone, so it stands out on the white page */
+  --key-hover: #e4d7bd;
+  --key-card: #f5eddd;    /* a word card's face, a little lighter so the grid stays airy */
+  --key-dark: #2a2723;    /* a key that's on */
+  --key-lip: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 0 #d3c4a6, 0 3.5px 0 #a8987a;
+  --key-in: inset 0 1px 2px rgba(0, 0, 0, 0.3);    /* pressed in */
+  --press: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.1s ease;
+}
+
+/* About slides out of a box that hides its overflow; room above and below keeps the key's lip from being cut off */
+.topbar .about-slot, .page-bar .about-slot { padding-block: 3px; }
+/* Buttons */
+#about-open, #random, #map-back, #reset-view, #page-about {
+  border: 0; border-radius: 6px; background: var(--key); box-shadow: var(--key-lip); font-weight: 400; transition: var(--press);
+}
+.search-wrap #random { margin-left: 8px; border-radius: 6px; }
+#search { border-radius: 8px !important; }
+.search-wrap:has(#search[aria-expanded="true"]) #random { border-bottom-right-radius: 6px; }
+#search[aria-expanded="true"] { border-radius: 8px 8px 0 0 !important; }
+
+/* The view switch: three separate keys; the current view is pressed in */
+.view-switch { gap: 7px; }
+.view-switch button, .view-switch button:first-child, .view-switch button:last-child {
+  border: 0; border-radius: 6px; background: var(--key); color: #000; box-shadow: var(--key-lip); transition: var(--press);
+}
+.view-switch button[aria-pressed="true"], .view-switch button[aria-pressed="true"]:hover {
+  background: var(--key-dark); color: #fff; box-shadow: var(--key-in); transform: translateY(3px);
+}
+
+/* Cards are keys too, with a lighter face */
+.card, .word-chip, .tl-w { border: 0 !important; border-radius: 6px; background: var(--key-card); box-shadow: var(--key-lip); transition: var(--press); }
+/* on word cards the language strip runs to the bottom, so the lip there is one dark edge, with no light layer between */
+.card, .word-chip { box-shadow: inset 0 0 0 1px #d6c6a4, inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2.5px 0 #a8987a; }   /* a fine outline, so cards stand off the white page */
+#detail .lang-card:not(.missing) { border: 0; border-radius: 8px; box-shadow: 0 1px 0 #0d0c0b, 0 3.5px 0 #6a645a; transition: var(--press); }
+#detail .lang-card[data-lang="ko"]:not(.missing) { box-shadow: 0 1px 0 #000, 0 4.5px 0 #000; }   /* Korean: a darker, deeper lip than the others */
+
+@media (hover: hover) {
+  #about-open:hover, #random:hover, #map-back:hover, #reset-view:hover, #page-about:hover,
+  .view-switch button[aria-pressed="false"]:hover { background: var(--key-hover); }
+  .card:hover, .word-chip:hover, .tl-w:hover { background: #eee3cc; }
+}
+#about-open:active, #random:active, #map-back:active, #reset-view:active, #page-about:active, .view-switch button:active,
+.card:active, .word-chip:active, .tl-w:active, #detail .lang-card:not(.missing):active {
+  transform: translateY(3px); box-shadow: var(--key-in);
+}
+/* word cards have a thinner lip than other keys, so they sink less */
+.card:active, .word-chip:active { transform: translateY(2px); }
+/* the selected word: pressed in, with a fine black edge */
+.card[aria-pressed="true"], .card[aria-pressed="true"]:hover {
+  background: #fff; transform: translateY(2px);
+  box-shadow: inset 0 0 0 1.5px #000, inset 0 2px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Toggles: the language filters, keys with coloured lettering that fill with colour when on */
+#groups .lang-toggle { border: 0 !important; border-radius: 6px; background: var(--key); color: var(--c); box-shadow: var(--key-lip); font-weight: 400; transition: var(--press); }
+@media (hover: hover) { #groups .lang-toggle[aria-pressed="false"]:hover { background: var(--key-hover); } }
+#groups .lang-toggle[aria-pressed="true"], #groups .lang-toggle[aria-pressed="true"]:hover,
+#groups.swiping .lang-toggle[aria-pressed="true"] { background: var(--c); color: #fff; box-shadow: var(--key-in); transform: translateY(3px); }
+#groups.swiping .lang-toggle[aria-pressed="false"] { background: var(--key); }
+
+/* Fields and menus: a thin outline, no key */
+.sort-btn { border-width: 1px; border-color: #8a8478; box-shadow: none; }
+.sort-btn:hover { border-color: #000; background: var(--card); }
+.sort-btn[aria-expanded="true"] { border-color: #000; }
+
+/* Information: no face and no outline, just text under a thin rule */
+#detail .lang-card.missing { margin-top: 4px; padding: 10px 2px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+#detail .lang-card.missing:hover { background: none; }
+.why, .about-why { padding: 12px 0 0; border-top: 1px solid #000; border-radius: 0; background: none; }
+.wa-note-card { padding: 14px 0 0; border-top: 1px solid #000; border-radius: 0; background: none; }
+#detail .origin { padding: 14px 2px 0; border-top: 1px solid #000; border-radius: 0; background: none; }
+
+/* the intro's example word, a key on the black panel */
+#detail .intro .intro-example, #detail .intro .intro-example:hover {
+  border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 1px 0 rgba(255, 255, 255, 0.2), 0 3.5px 0 rgba(255, 255, 255, 0.4);
+  transition: var(--press);
+}
+@media (hover: hover) { #detail .intro .intro-example:hover { background: rgba(255, 255, 255, 0.16); } }
+#detail .intro .intro-example:active { transform: translateY(3px); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5); }
+
+@media (prefers-reduced-motion: reduce) {
+  #about-open, #random, #map-back, #reset-view, #page-about, .view-switch button, .card, .word-chip, .tl-w,
+  #detail .lang-card, #groups .lang-toggle, #detail .intro .intro-example { transition: none; transform: none !important; }
+}
+
+/* ---------- Word cards: the languages that share the word, as a strip down the right edge ---------- */
+.card { padding-right: 36px; }
+.card .share-bar, .word-chip .share-bar {
+  top: 0; bottom: 0; right: 0; transform: none; width: 18px; gap: 0; padding: 0;
+}
+.card .share-bar i, .word-chip .share-bar i {
+  flex: 1; width: auto; height: auto; border-radius: 0; box-shadow: none;
+  background: none;   /* not shared: left blank, the card's own colour */
+}
+.card .share-bar i.on.lang-z, .word-chip .share-bar i.on.lang-z { background: var(--zh); }
+.card .share-bar i.on.lang-j, .word-chip .share-bar i.on.lang-j { background: var(--ja); }
+.card .share-bar i.on.lang-v, .word-chip .share-bar i.on.lang-v { background: var(--vi); }
+.word-chip { overflow: hidden; padding-right: 28px; }
+.word-chip .share-bar { width: 12px; gap: 0; }
+@media (max-width: 640px) { .card .share-bar { right: 0; width: 14px; } .card { padding-right: 28px; } }
+
+/* ---------- Word cards: the sort language leads ---------- */
+.card .ko.lead-line { margin-top: 0; font-size: 19px; font-weight: 600; line-height: 1.25; color: #000; }
+.card .ko.lead-line .hj { font-size: 15px; font-weight: 400; }
+.card.lead-ko .gloss.sub-gloss { margin-top: 6px; font-size: 13.5px; font-weight: 400; color: #333; -webkit-line-clamp: 1; }
+.card .roman.sort-reading { margin-top: 4px; font-size: 13px; font-weight: 500; font-style: normal; }
+.card .roman.card-also { margin-top: 6px; font-style: normal; font-family: var(--font); font-size: 11.5px; color: #6a645a; }
+@media (max-width: 640px) {
+  .card .roman.card-also { display: block; margin-top: 2px; }
+  .card.lead-ko .roman { display: none; }
+}
+
+/* ---------- The overview's chart: its title ---------- */
+.mb-head { margin-bottom: 22px; max-width: 640px; }
+.mb-h { margin: 0 0 6px; font-size: 20px; font-weight: 600; line-height: 1.2; }
+.mb-lede { margin: 0; font-size: 13.5px; line-height: 1.45; color: #4a453d; }
+.mb-title { font-size: 12.5px; }
+@media (max-width: 640px) { .mb-h { font-size: 18px; } .mb-head { margin-bottom: 16px; } }
+/* Phones show the words as a plain list of rows, which reads as tappable on its own: no lip there */
+@media (max-width: 640px) {
+  .card, .card:hover, .card:active { background: none; box-shadow: none; transform: none; border-radius: 0; border-bottom: 1px solid #ddd4c4 !important; }
+  .card[aria-pressed="true"], .card[aria-pressed="true"]:hover { background: var(--hover); transform: none; box-shadow: -16px 0 0 var(--hover), 16px 0 0 var(--hover); }
+}
+/* the romanization: a little more room above it */
+.card .roman:not(.sort-reading):not(.card-also) { margin-top: 3px; }

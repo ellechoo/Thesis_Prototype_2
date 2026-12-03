@@ -30,9 +30,9 @@ const LANG_NAME = { z: "Chinese", j: "Japanese", v: "Vietnamese" };
 
 // Every combination of languages, in columns by how many languages share the word
 const COLUMNS = [
-  { title: "Shared with all three", groups: ["zjv"] },
-  { title: "Shared with two", groups: ["zj", "jv", "zv"] },
-  { title: "Shared with one", groups: ["j", "z", "v"] }
+  { title: "In all four languages", groups: ["zjv"] },
+  { title: "In three languages", groups: ["zj", "jv", "zv"] },
+  { title: "In two languages", groups: ["j", "z", "v"] }
 ];
 // Korean words not found in any of the three are left out of the site (kept in backup/words-unshared.js)
 const GROUP_ORDER = ["zjv", "zj", "jv", "zv", "j", "z", "v"];
@@ -85,7 +85,7 @@ function visibleWords() {
 
 // A short line beside the filters: "480 everyday words shared only with Japanese"
 function shortWhere(cat) {
-  if (cat === "zjv") return "shared with all three";
+  if (cat === "zjv") return "in all four languages";
   return "shared only with " + joinList(Array.from(cat).map(c => LANG_NAME[c]));
 }
 
@@ -418,9 +418,9 @@ function mapSections(name) {
     secs = MAP_LEVELS.map((title, n) => ({ title, blocks: byLanguages(i => mapLevel(i) === n) }));
   } else {
     secs = [
-      { title: "Shared with all three", blocks: [block("zjv", MAP_BY_GROUP.zjv || [], "")] },
-      { title: "Shared with two", blocks: ["zj", "jv", "zv"].map(g => block(g, MAP_BY_GROUP[g] || [], groupName(g))) },
-      { title: "Shared with one language", blocks: ["j", "z", "v"].map(g => block(g, MAP_BY_GROUP[g] || [], groupName(g))) }
+      { title: "In all four languages", blocks: [block("zjv", MAP_BY_GROUP.zjv || [], "")] },
+      { title: "In three languages", blocks: ["zj", "jv", "zv"].map(g => block(g, MAP_BY_GROUP[g] || [], groupName(g))) },
+      { title: "In two languages", blocks: ["j", "z", "v"].map(g => block(g, MAP_BY_GROUP[g] || [], groupName(g))) }
     ];
   }
   return (mapSectionCache[key] = secs);
@@ -572,14 +572,22 @@ function relayoutMap() {
 // One block per group of languages, in the same three bands as the dots, each block as wide as its number of words.
 // A block too narrow for its label has the label beside it. With a search or Everyday on, each block also says how
 // many of its words that leaves. Clicking a block opens it (the same as choosing its languages above).
-const MAP_BANDS = [["Shared with all three", ["zjv"]], ["Shared with two", ["zj", "jv", "zv"]], ["Shared with one language", ["j", "z", "v"]]];
+// Band titles count Korean too, so they agree with the block labels ("In three languages": Korean + Chinese + Japanese)
+const MAP_BANDS = [["In all four languages", ["zjv"]], ["In three languages", ["zj", "jv", "zv"]], ["In two languages", ["j", "z", "v"]]];
 // Every word is Korean, so each block names Korean first: "Korean + Chinese + Japanese"
 function blockName(g) { return ["Korean"].concat(Array.from(g).map(c => LANG_NAME[c])).join(" + "); }
 function renderMapBlocks() {
   const box = $("map-blocks");
   box.innerHTML = "";
+  // the chart's title: what the blocks are and how to read them
+  const total = GROUP_ORDER.reduce((a, g) => a + (MAP_BY_GROUP[g] || []).length, 0);
+  const head = el("header", "mb-head");
+  head.append(el("h2", "mb-h", "Which languages share each word"),
+    el("p", "mb-lede", "All " + total.toLocaleString() + " Korean words, grouped by the languages they also appear in. " +
+      "Each block is as long as its number of words; open one to see them."));
+  box.appendChild(head);
   const side = window.innerWidth <= 640 ? 16 : 30;
-  const avail = box.clientWidth - side * 2, H = box.clientHeight;
+  const avail = box.clientWidth - side * 2, H = box.clientHeight - head.offsetHeight - 16;
   // phones: each block is a bar on its own line, as long as its number of words
   const phone = window.innerWidth <= 640;
   const GAP = 6, MINW = 12, INSIDE = phone ? 220 : 104, LABEL = phone ? 0 : 92;
@@ -1076,7 +1084,14 @@ function azScroll(from, target, set, h) {
 function setAzCurrent(h) {
   if (h === azCurrent) return;
   azCurrent = h;
-  $("az").querySelectorAll("button").forEach(b => b.classList.toggle("cur", b.dataset.head === h));
+  const az = $("az");
+  let cur = null;
+  az.querySelectorAll("button").forEach(b => { const on = b.dataset.head === h; b.classList.toggle("cur", on); if (on) cur = b; });
+  // on a phone the alphabet is wider than the pill, so it slides to keep the current letter in view
+  if (cur && az.scrollWidth > az.clientWidth) {
+    const left = cur.offsetLeft - (az.clientWidth - cur.offsetWidth) / 2;
+    az.scrollTo({ left: Math.max(0, left), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
 }
 // the heading nearest the top of the list is the current letter
 let azFrame = 0;
@@ -1120,22 +1135,41 @@ function card(i) {
   b.className = "card";
   b.dataset.index = i;
   b.setAttribute("aria-pressed", String(state.selected === i));
-  // The meaning leads (for English readers), then the Korean word with its Hanja, then the romanization.
-  // A column of dots on the right has a fixed slot for Chinese, Japanese, and Vietnamese, filled when that language shares the word.
+  // The card leads with the language the list is sorted by, in large type, with everything else beneath it:
+  //   English: the meaning, then the Korean word and its Hanja, then the romanization
+  //   Korean: the Korean word and its Hanja, then the meaning, then the romanization
+  //   Chinese / Japanese / Vietnamese: that language's word, then its reading, then the Korean word and the meaning
+  // A word that language doesn't have (listed at the end, under "Other") leads with Korean instead.
+  // On the right edge, a strip of three blocks (Chinese, Japanese, Vietnamese) is filled for each language that shares the word.
   const m = meaningOf(i);
-  const en = withMark(el("div", "gloss", m.short), m);
-  const ko = el("div", "ko", w[HANGUL]);
-  ko.lang = "ko";
-  ko.appendChild(el("span", "hj", w[HANJA]));
-  // sorted by another language, the card shows that language's reading in place of the Korean romanization
-  const sk = SORTS[state.sort], reading = sk && sk.reading && !state.matches ? sk.reading(i) : "";
-  const roman = reading ? el("div", "roman sort-reading ink-" + sk.ink, reading) : el("div", "roman", KO_ROMAN[i]);
+  const sk = SORTS[state.sort] || SORTS.en;
+  const lead = state.matches ? "en" : sk.lang && sk.has && !sk.has(i) ? "ko" : (sk.lang || state.sort);
+  b.classList.add("lead-" + lead);
+  const koLine = () => { const ko = el("div", "ko", w[HANGUL]); ko.lang = "ko"; ko.appendChild(el("span", "hj", w[HANJA])); return ko; };
+  const meaning = cls => withMark(el("div", cls, m.short), m);
+  let top, mid, low;
+  if (lead === "en") {
+    top = meaning("gloss"); mid = koLine(); low = el("div", "roman", KO_ROMAN[i]);
+  } else if (lead === "ko") {
+    top = koLine(); top.classList.add("lead-line");
+    mid = meaning("gloss sub-gloss");
+    low = el("div", "roman", KO_ROMAN[i]);
+  } else {
+    const written = lead === "z" ? (w[ZH_SIMPLIFIED] || zhForm(w)) : lead === "j" ? (w[JP_FORM] || w[HANJA]) : w[VI_WORD];
+    top = el("div", "ko lead-line", written);
+    top.lang = lead === "z" ? "zh" : lead === "j" ? "ja" : "vi";
+    mid = el("div", "roman sort-reading ink-" + lead, lead === "v" ? w[HANJA] : sk.reading(i));
+    if (lead === "v") mid.lang = "ko";
+    low = el("div", "roman card-also");
+    const k = el("span", "", w[HANGUL]); k.lang = "ko";
+    low.append(k, document.createTextNode(" · " + m.short));
+  }
   const bar = el("div", "share-bar");
   const names = Array.from(w[CAT]).map(c => LANG_NAME[c]);
   bar.title = "Also a word in " + joinList(names);
   bar.appendChild(el("span", "visually-hidden", bar.title));
   ["z", "j", "v"].forEach(c => bar.appendChild(el("i", w[CAT].includes(c) ? "on lang-" + c : "")));
-  b.append(en, ko, roman, bar);
+  b.append(top, mid, low, bar);
   b.title = "Double-click to open this word's page";
   b.addEventListener("click", () => state.selected === i ? deselect() : select(i));   // a second click unselects it
   b.addEventListener("mouseenter", () => hoverPreview(i));
@@ -1318,8 +1352,10 @@ function renderIntro() {
   panel.appendChild(box);
 }
 
-function select(i) {
+function select(i, keepPanel = false) {
   state.selected = i;
+  // choosing a word while the side panel is folded away opens it again, so the word's details are in view
+  if (!keepPanel && panelCollapsed()) setPanelCollapsed(false);
   clearTimeout(previewTimer); previewShown = -1;
   const w = WORDS[i];
 
@@ -2125,7 +2161,7 @@ function route() {
   document.title = "Hanja Roots";
   if (!wasSub) return;
   if (galleryDirty) { galleryDirty = false; refresh(); }
-  if (last >= 0) select(last);
+  if (last >= 0) select(last, true);   // coming back from a page leaves the panel as it was
   if (state.view === "map") relayoutMap();
   else {
     $("list-wrap").scrollTop = listScroll;
@@ -2374,7 +2410,7 @@ function renderWordPage(i) {
   const inGroup = (MAP_BY_GROUP[w[CAT]] || []).length;
   pop.append(el("p", "share-pop-title", comboLabel(w[CAT])),
     el("p", "share-pop-sub", inGroup.toLocaleString() + " Korean word" + (inGroup === 1 ? " is" : "s are") + " shared with exactly " +
-      (w[CAT].length === 3 ? "all three languages" : w[CAT].length === 1 ? "this language" : "these languages")));
+      (w[CAT].length === 3 ? "all three other languages" : w[CAT].length === 1 ? "this language" : "these languages")));
   const go = el("button", "share-pop-go", "See them all →");
   go.type = "button";
   go.addEventListener("click", seeGroup);
@@ -2472,7 +2508,8 @@ function renderWordPage(i) {
     const yue = syllableAt(w[YUE], k, n);
     const vi = syllableAt(w[VI_WORD], k, n);
     const rd = (c2, text, sub, lang) => {
-      const d = cell(c2, "wa-row" + last);
+      const d = cell(c2, "wa-row" + last + (k === 0 ? " wa-first" : ""));
+      d.dataset.ch = c;   // phones stack the table by language, so each reading is labelled with its character
       const t = el("div", "wa-r", text || "—"); if (lang) t.lang = lang;
       d.appendChild(t);
       if (sub) d.appendChild(el("div", "wa-sub", sub));
