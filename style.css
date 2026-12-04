@@ -2268,3 +2268,38 @@ html { -webkit-tap-highlight-color: transparent; }
   .view-switch svg { width: 19px; height: 19px; }
   .search-wrap .dice, #random { width: 44px; }
 }
+/* Phones: no total word count under the language filters (Sort by keeps its row, on the right), and more room above the top bar */
+@media (max-width: 640px) {
+  .filter-row #status { display: none; }
+  .topbar { padding-top: 28px; }
+}
+/* Phones: one size for every key in the top bar. The list, timeline and dice keys are all 40 × 34, and the search
+   box is the same height and takes the room the dice gave up */
+@media (max-width: 640px) {
+  .view-switch button { width: 40px; height: 34px; }
+  .search-wrap .dice, #random { width: 40px; height: 34px; flex: none; }
+  #search, .search-wrap #search { height: 34px; }
+  .view-switch svg { width: 18px; height: 18px; }
+  #random svg { width: 20px; height: 20px; }
+}
+@media (max-width: 640px) {
+  .search-wrap .dice svg, #random svg { width: 18px; height: 18px; }
+  .search-wrap .dice, #random { height: 34px !important; min-height: 0; padding: 0; box-sizing: border-box; }
+}
+/* Phones: this font carries its letters high in the line, so text in a button looked a little high. Nudged down
+   (about 1.5px) so the capitals sit in the middle */
+@media (max-width: 640px) {
+  #groups .lang-toggle { padding-top: 3px; }
+  .sort-btn { padding-top: 5px; padding-bottom: 2px; }
+  .welcome-go, .guide-tip .guide-next, .guide-tip .guide-prev, #detail .trace-link, .tl-toggle { padding-top: 3px; }
+}
+@media (max-width: 640px) { #search, .search-wrap #search { padding-top: 7.5px; padding-bottom: 4.5px; } }
+@media (max-width: 640px) {
+  #groups .ko-fixed, #groups .ko-plus, .sort-label { position: relative; top: 1.5px; }
+}
+@media (max-width: 640px) {
+  .welcome-go { display: flex; align-items: center; justify-content: center; padding: 3px 10px 0; line-height: 1; }
+}
+/* Read more: its text sat high (extra padding under it); centred, with the capitals in the middle */
+.tl-toggle { height: 32px; padding-top: 2px; padding-bottom: 0; }
+@media (max-width: 640px) { .tl-toggle { height: 32px; padding-top: 3px; padding-bottom: 0; } }
