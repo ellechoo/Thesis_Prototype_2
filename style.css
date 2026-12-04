@@ -2306,3 +2306,18 @@ html { -webkit-tap-highlight-color: transparent; }
 /* The suggestions list is exactly as wide as the search box, not the box plus the dice beside it
    (the dice is 40px wide with an 8px gap) */
 .search-wrap #suggestions { right: 48px; }
+/* Phones: the word and About pages' top bar matches the main page's: the same room above the title, the title at the
+   same height, and the same soft rule underneath */
+@media (max-width: 640px) {
+  .page-bar { padding: 28px 16px 16px; border-bottom: 1px solid rgba(0, 0, 0, 0.18); background: var(--paper, #fff); }
+  .page-bar #back.page-site { height: 22px; line-height: 1; }
+}
+@media (max-width: 640px) {
+  .page-bar { align-items: flex-start; padding-top: 34px; }
+  .page-bar .page-brand { height: 22px; }
+  .page-bar .share-corner { align-self: flex-start; margin-top: -4px; }
+}
+@media (max-width: 640px) {
+  .page-bar { padding-top: 32px; height: 72px; box-sizing: border-box; }
+  .page-bar .share-corner { margin-top: -1px; }
+}
