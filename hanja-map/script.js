@@ -215,6 +215,7 @@ function setGroup(cat) {
 }
 
 function setView(view) {
+  if (view === "map" && isPhone()) view = "list";   // the overview doesn't fit a phone, so phones don't offer it
   state.view = view;
   $("sort").hidden = view !== "list";
   if (!$("detail").classList.contains("has-word")) renderIntro();
@@ -1200,7 +1201,7 @@ function card(i) {
   b.type = "button";
   b.className = "card";
   b.dataset.index = i;
-  b.setAttribute("aria-pressed", String(state.selected === i));
+  b.setAttribute("aria-pressed", String(state.selected === i || phonePicked === i));
   // The card leads with the language the list is sorted by, in large type, with everything else beneath it:
   //   English: the meaning, then the Korean word and its Hanja, then the romanization
   //   Korean: the Korean word and its Hanja, then the meaning, then the romanization
@@ -1396,31 +1397,110 @@ function renderIntro() {
   const i = WORDS.findIndex(w => w[HANGUL] === INTRO_EXAMPLE);
   if (i >= 0) {
     const w = WORDS[i];
-    const ex = el("button", "intro-example");
-    ex.type = "button";
+    // Phones: the example stays put, and each reading is a key that says it aloud (opening the word's page here would
+    // drop a newcomer into the deep end). Elsewhere the whole example opens the word in the panel.
+    const listen = isPhone();
+    const ex = el(listen ? "div" : "button", "intro-example" + (listen ? " ex-listen" : ""));
+    if (!listen) ex.type = "button";
     const head = el("span", "ex-head");
     head.append(el("span", "ex-ko", w[HANGUL]), el("span", "ex-sub", w[HANJA] + " · " + meaningText(meaningOf(i))));
     const grid = el("span", "ex-grid");
-    [["Korean", KO_ROMAN[i]], ["Mandarin", w[ZH_PINYIN] && pinyinMarks(w[ZH_PINYIN]).replace(/ /g, "")],
-     ["Japanese", w[JP_READING] && romajiWithMacrons(JP_ROMAN[i])], ["Vietnamese", w[VI_WORD]]].forEach(([lang, say]) => {
+    [["Korean", KO_ROMAN[i], { lang: "ko", text: w[HANGUL], forms: [w[HANGUL]] }],
+     ["Mandarin", w[ZH_PINYIN] && pinyinMarks(w[ZH_PINYIN]).replace(/ /g, ""),
+       { lang: "zh", text: w[ZH_SIMPLIFIED] || zhForm(w), forms: [w[ZH_SIMPLIFIED], zhForm(w), w[ZH_PINYIN] && pinyinMarks(w[ZH_PINYIN]).replace(/ /g, "")] }],
+     ["Japanese", w[JP_READING] && romajiWithMacrons(JP_ROMAN[i]),
+       { lang: "ja", text: w[JP_READING], forms: [w[JP_FORM], w[JP_READING], romajiWithMacrons(JP_ROMAN[i])] }],
+     ["Vietnamese", w[VI_WORD], { lang: "vi", text: w[VI_WORD], forms: [w[VI_WORD]] }]].forEach(([lang, say, v]) => {
       if (!say) return;
-      const cell = el("span", "ex-cell");
-      cell.append(inked("span", "ex-lang", lang), el("span", "ex-say", say));
+      const cell = el(listen ? "button" : "span", "ex-cell");
+      const sayEl = el("span", "ex-say");
+      sayEl.appendChild(el("span", "ex-say-text", say));
+      cell.append(inked("span", "ex-lang", lang), sayEl);
+      if (listen) {
+        cell.type = "button";
+        sayEl.insertAdjacentHTML("beforeend", SPEAKER_SVG);
+        cell.setAttribute("aria-label", "Hear " + lang + ": " + say);
+        introListen(cell, v);
+      }
       grid.appendChild(cell);
     });
     ex.append(head, grid);
-    ex.setAttribute("aria-label", "See " + w[HANGUL] + ", " + meaningText(meaningOf(i)));
-    ex.addEventListener("click", () => selectAndFly(i));
+    if (!listen) {
+      ex.setAttribute("aria-label", "See " + w[HANGUL] + ", " + meaningText(meaningOf(i)));
+      ex.addEventListener("click", () => selectAndFly(i));
+    }
     box.appendChild(ex);
   }
 
   // (The ? button for the About page is gone for now; About is in the top bar's title menu.)
+  if (welcomeOpen) box.appendChild(welcomeActions());
   panel.appendChild(box);
 }
 
+// A reading in the intro's example that plays when pressed: a native recording if there is one, else the device's voice
+function introListen(b, v) {
+  let rec = null;
+  findRecording(v.lang, v.forms.filter(Boolean)).then(r => { rec = r; }).catch(() => {});
+  b.addEventListener("click", () => {
+    const done = () => setPlaying(b, false);
+    const speakIt = () => {
+      if (!speechSupported || !voiceFor(v.lang)) { b.classList.add("no-voice"); b.title = "No " + SPEECH_LANGS[v.lang].name + " voice on this device yet"; done(); return; }
+      setPlaying(b, true);
+      speak(v.text, v.lang, null, done);
+    };
+    if (rec) { setPlaying(b, true); playRecording(rec).then(() => { currentAudio.onended = done; currentAudio.onpause = done; }).catch(speakIt); }
+    else speakIt();
+  });
+}
+
+// ---------- Phone welcome ----------
+// Phones have no side panel, so on the first visit in a tab the intro fills the screen before the tour.
+let welcomeOpen = false;
+function welcomeActions() {
+  const row = el("div", "welcome-actions");
+  const go = el("button", "welcome-go", "Take the tour"); go.type = "button";
+  const skip = el("button", "welcome-skip", "Skip"); skip.type = "button";
+  go.addEventListener("click", () => closeWelcome(true));
+  skip.addEventListener("click", () => closeWelcome(false));
+  row.append(go, skip);
+  return row;
+}
+function onWelcomeKey(e) { if (e.key === "Escape") closeWelcome(false); }
+function showWelcome() {
+  welcomeOpen = true;
+  if (state.selected >= 0) deselect();
+  renderIntro();
+  const panel = $("detail");
+  panel.scrollTop = 0;
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-modal", "true");
+  panel.setAttribute("aria-label", "Welcome to Hanja Roots");
+  document.body.classList.add("welcome");
+  document.addEventListener("keydown", onWelcomeKey);
+  panel.querySelector(".welcome-go")?.focus({ focusVisible: false });
+}
+function closeWelcome(tour) {
+  if (!welcomeOpen) return;
+  welcomeOpen = false;
+  document.removeEventListener("keydown", onWelcomeKey);
+  const panel = $("detail");
+  panel.removeAttribute("role"); panel.removeAttribute("aria-modal"); panel.removeAttribute("aria-label");
+  panel.querySelector(".welcome-actions")?.remove();
+  document.body.classList.add("welcome-leaving");
+  setTimeout(() => {
+    document.body.classList.remove("welcome", "welcome-leaving");
+    window.scrollTo(0, 0);
+    if (tour) setTimeout(showGuide, 150);
+  }, 260);
+}
+
 const isPhone = () => window.matchMedia("(max-width: 640px)").matches;
-let phoneScroll = null;   // where the list was on a phone when a word was opened, to come back to the same place
+let phoneScroll = null;
+var phonePicked = -1;   // a random word picked on a phone, shaded in the list
+// a window narrowed to phone size while showing the overview goes back to the list
+window.matchMedia("(max-width: 640px)").addEventListener("change", e => { if (e.matches && state.view === "map") setView("list"); });   // where the list was on a phone when a word was opened, to come back to the same place
 function select(i, keepPanel = false) {
+  phonePicked = -1;
   // Phones have no side panel: choosing a word opens its full page instead of a sheet from the bottom
   if (isPhone() && !keepPanel) { phoneScroll = window.scrollY; openWord(i); return; }
   state.selected = i;
@@ -2027,6 +2107,8 @@ $("random").addEventListener("click", () => {
     dice.classList.remove("rolling");
     box.value = meaningOf(i).short;
     box.dataset.random = "1";
+    // Phones: the list glides to the word and shades it, rather than opening its page; tapping it then opens it
+    if (isPhone()) { pickOnPhone(i); return; }
     selectAndFly(i);
     if (state.view === "list") revealInList(i);
   };
@@ -2043,6 +2125,48 @@ $("random").addEventListener("click", () => {
   };
   step();
 });
+// The random word picked on a phone: shaded in the list until another word is picked or opened (phonePicked, near select)
+function pickOnPhone(i) {
+  if (state.view !== "list") setView("list");
+  phonePicked = i;
+  document.querySelectorAll(".card[aria-pressed='true']").forEach(c => c.setAttribute("aria-pressed", "false"));
+  const pos = listItems.indexOf(i);
+  if (pos < 0) return;
+  while (listShown <= pos) appendListChunk();
+  const c = document.querySelector('.card[data-index="' + i + '"]');
+  if (!c) return;
+  c.setAttribute("aria-pressed", "true");
+  // Off-screen cards are only estimated until they're drawn, so jump to just short of the word, then glide the rest of
+  // the way, and once the scroll settles check it's centred (the estimates can shift it on the way)
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const centre = how => c.scrollIntoView({ block: "center", behavior: how });
+  centre("auto");
+  requestAnimationFrame(() => {
+    centre("auto");
+    if (!reduce) {
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      window.scrollBy(0, dir * window.innerHeight * 0.9);
+      requestAnimationFrame(() => centre("smooth"));
+    }
+    let settle;
+    const done = () => {
+      clearTimeout(settle);
+      settle = setTimeout(() => {
+        window.removeEventListener("scroll", done);
+        // nudge it into the middle until the cards around it are drawn and it stays put
+        let tries = 0;
+        const fix = () => {
+          const r = c.getBoundingClientRect();
+          if (Math.abs(r.top + r.height / 2 - window.innerHeight / 2) > 30 && tries++ < 8) { centre("auto"); requestAnimationFrame(fix); return; }
+          c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash");
+        };
+        fix();
+      }, 140);
+    };
+    window.addEventListener("scroll", done);
+    done();
+  });
+}
 // A landed random word clears as soon as you click or tab into the search box
 function clearRandomLabel() {
   const box = $("search");
@@ -2673,7 +2797,9 @@ const GUIDE_STEPS = [
     target: () => document.querySelector(".filter-row") },
   { title: "Jump through the alphabet", text: "Click a letter to skip straight to it. The letters follow whichever language you sort by.",
     skip: () => $("az").hidden, target: () => $("az") },
-  { title: "See the whole picture", text: "Switch views here. The overview groups every word by the languages it’s found in, and the timeline shows when words came into Korean.",
+  { title: "See the whole picture", text: () => isPhone()
+      ? "Switch views here. The timeline shows when words came into Korean."
+      : "Switch views here. The overview groups every word by the languages it’s found in, and the timeline shows when words came into Korean.",
     target: () => document.querySelector(".view-switch") }
 ];
 function showGuide() {
@@ -2762,7 +2888,8 @@ function showGuide() {
 try {
   if (!sessionStorage.getItem(GUIDE_KEY) && wordFromHash() < 0 && location.hash !== "#about") {
     sessionStorage.setItem(GUIDE_KEY, "1");
-    setTimeout(showGuide, 350);   // once the list has drawn
+    // phones open on a full-screen welcome first (the intro panel has no place on a phone); the tour follows from it
+    setTimeout(isPhone() ? showWelcome : showGuide, 350);   // once the list has drawn
   }
 } catch (e) {}
 

@@ -2082,3 +2082,133 @@ body.drawer-open { overflow: hidden; }
 .tl-toggle-count { font-size: 13px; color: #6a645a; }
 .tl-chev { display: inline-flex; font-size: 0; }
 .tl-chev svg { display: block; }
+
+/* Phones: About becomes a small "?" key (the button keeps its text "About" for screen readers) */
+@media (max-width: 640px) {
+  .topbar #about-open, .page-bar #page-about {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; padding: 0; font-size: 0; line-height: 1;
+  }
+  .topbar #about-open::before, .page-bar #page-about::before { content: "?"; font-size: 16px; font-weight: 700; }
+  .topbar .about-slot, .page-bar .about-slot { max-width: 40px; }
+}
+/* Phones: the "?" is deliberately quieter than the other buttons: a thin circle, faded until pressed */
+@media (max-width: 640px) {
+  .topbar #about-open, .page-bar #page-about,
+  .topbar #about-open:hover, .page-bar #page-about:hover, .topbar #about-open:active, .page-bar #page-about:active {
+    width: 24px; height: 24px; border: 1.25px solid #000; border-radius: 50%;
+    background: none; box-shadow: none; transform: none; opacity: 0.5;
+  }
+  .topbar #about-open:active, .page-bar #page-about:active { opacity: 1; }
+  .topbar #about-open::before, .page-bar #page-about::before { font-size: 13px; font-weight: 400; }
+}
+@media (max-width: 640px) {
+  /* a bigger invisible tap area around the small circle */
+  .topbar #about-open, .page-bar #page-about { position: relative; }
+  .topbar #about-open::after, .page-bar #page-about::after { content: ""; position: absolute; inset: -10px; }
+  .topbar .about-slot, .page-bar .about-slot { overflow: visible; }
+}
+@media (max-width: 640px) { .topbar .brand, .page-bar .brand { overflow: visible; } }
+
+/* Phones: no overview (it doesn't fit), so its button is hidden; the switch keeps List and Timeline */
+@media (max-width: 640px) { .view-switch button[data-view="map"] { display: none; } }
+/* Phones: a smaller "?" circle, lifted to the middle of the title's capital letters */
+@media (max-width: 640px) {
+  .topbar #about-open, .page-bar #page-about,
+  .topbar #about-open:hover, .page-bar #page-about:hover, .topbar #about-open:active, .page-bar #page-about:active {
+    width: 20px; height: 20px; top: -3px; border-width: 1.1px;
+  }
+  .topbar #about-open::before, .page-bar #page-about::before { font-size: 11px; }
+  .topbar #about-open::after, .page-bar #page-about::after { inset: -12px; }
+}
+@media (max-width: 640px) { .page-bar #page-about, .page-bar #page-about:hover, .page-bar #page-about:active { top: -1px; } }
+/* the circle sits a little below the capitals' middle: the title is mostly lowercase, so that reads as centred */
+@media (max-width: 640px) {
+  .topbar #about-open, .topbar #about-open:hover, .topbar #about-open:active { top: -1.5px; }
+  .page-bar #page-about, .page-bar #page-about:hover, .page-bar #page-about:active { top: 0.5px; }
+}
+/* Phones: the "?" sits on the title's baseline, so it follows the title wherever the browser draws it,
+   instead of being nudged by a fixed number of pixels */
+@media (max-width: 640px) {
+  .topbar .brand, .page-bar .brand { align-items: baseline; }
+  .topbar .about-slot, .page-bar .about-slot { align-self: baseline; padding-block: 0; }
+  .topbar #about-open, .page-bar #page-about,
+  .topbar #about-open:hover, .page-bar #page-about:hover, .topbar #about-open:active, .page-bar #page-about:active {
+    top: 0; align-items: baseline; padding-top: 0; line-height: 18px;
+  }
+}
+@media (max-width: 640px) {
+  .page-bar .page-brand { display: flex; align-items: baseline; }
+  /* anchored to the baseline, then raised so the circle's middle meets the middle of the lowercase letters */
+  .topbar #about-open, .page-bar #page-about,
+  .topbar #about-open:hover, .page-bar #page-about:hover, .topbar #about-open:active, .page-bar #page-about:active { top: -4px; }
+}
+@media (max-width: 640px) {
+  .page-bar #page-about, .page-bar #page-about:hover, .page-bar #page-about:active { top: -1.75px; }
+}
+/* phones: the jump bar is a rounded rectangle like the cards and keys, not a pill */
+@media (max-width: 640px) {
+  #az { border-radius: 8px; }
+  #az button { border-radius: 5px; }
+}
+/* ---------- Phone welcome: the intro fills the screen on the first visit, before the tour ---------- */
+.welcome-actions { display: none; }
+@media (max-width: 640px) {
+  body.welcome { overflow: hidden; }
+  body.welcome #detail {
+    position: fixed; inset: 0; z-index: 150; width: auto; max-height: none; border: 0; border-radius: 0;
+    overflow: auto; overscroll-behavior: contain;
+    padding: calc(20px + env(safe-area-inset-top)) 22px 0;
+    animation: welcome-in 0.35s ease-out;
+  }
+  body.welcome-leaving #detail { animation: welcome-out 0.26s ease-in forwards; }
+  body.welcome #detail .intro { min-height: 100%; padding-top: 28px; }
+  body.welcome #detail .intro-title { font-size: 36px; text-wrap: balance; }
+  /* the keys stay at the bottom of the screen, over a fade, while the intro scrolls under them */
+  body.welcome .welcome-actions {
+    position: sticky; bottom: 0; z-index: 2; margin: auto -22px 0; padding: 26px 22px calc(22px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0), #000 26px);
+  }
+  .welcome-go {
+    width: 100%; height: 48px; border: 0; border-radius: 8px; background: var(--key); color: #000;
+    font-size: 16px; font-weight: 500; box-shadow: var(--key-lip); transition: var(--press);
+  }
+  .welcome-go:active { transform: translateY(3px); box-shadow: var(--key-in); }
+  .welcome-skip {
+    height: auto; padding: 0; border: 0; background: none; color: rgba(255, 255, 255, 0.75); font-size: 14px;
+    text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255, 255, 255, 0.4);
+  }
+  .welcome-go:focus-visible, .welcome-skip:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+}
+@keyframes welcome-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes welcome-out { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { body.welcome #detail, body.welcome-leaving #detail { animation: none; } }
+/* phones: a random pick shades its row (and flashes once) without fading the rest of the list */
+@media (max-width: 640px) {
+  #list:has(.card[aria-pressed="true"]) .card:not([aria-pressed="true"]) { opacity: 1; }
+  .card[aria-pressed="true"] { background: var(--key); box-shadow: -16px 0 0 var(--key), 16px 0 0 var(--key); }
+}
+/* Phones: the intro's example is a still panel (no lip, no press), and each reading in it is a key that plays */
+#detail .intro .intro-example.ex-listen,
+#detail .intro .intro-example.ex-listen:active { box-shadow: none; transform: none; background: rgba(255, 255, 255, 0.07); padding: 14px 14px 16px; }
+#detail .intro .ex-listen .ex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; margin-top: 12px; }
+#detail .intro .ex-listen .ex-cell {
+  align-items: flex-start; gap: 2px; padding: 8px 10px 9px; border: 0; border-radius: 6px; text-align: left; color: #fff;
+  background: rgba(255, 255, 255, 0.1); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2), 0 3.5px 0 rgba(255, 255, 255, 0.4);
+  transition: var(--press); cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+#detail .intro .ex-listen .ex-cell:active { transform: translateY(3px); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5); }
+#detail .intro .ex-listen .ex-cell.is-playing { background: rgba(255, 255, 255, 0.2); }
+#detail .intro .ex-listen .ex-cell:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#detail .intro .ex-listen .ex-say { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; font-size: 16px; }
+#detail .intro .ex-listen .speaker { position: static; flex: none; width: 20px; height: 15px; stroke: #fff; opacity: 0.8; }
+#detail .intro .ex-listen .speaker .cone { fill: none; }
+#detail .intro .ex-listen .ex-cell.is-playing .speaker { opacity: 1; }
+#detail .intro .ex-listen .ex-cell.is-playing .speaker .cone { fill: #fff; }
+#detail .intro .ex-listen .ex-cell.is-playing .speaker .wave { animation: speaker-pulse 0.9s ease-in-out infinite; }
+#detail .intro .ex-listen .ex-cell.no-voice { opacity: 0.55; }
+@media (prefers-reduced-motion: reduce) {
+  #detail .intro .ex-listen .ex-cell { transition: none; transform: none !important; }
+  #detail .intro .ex-listen .ex-cell.is-playing .speaker .wave { animation: none; }
+}
