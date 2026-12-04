@@ -2212,3 +2212,7 @@ body.drawer-open { overflow: hidden; }
   #detail .intro .ex-listen .ex-cell { transition: none; transform: none !important; }
   #detail .intro .ex-listen .ex-cell.is-playing .speaker .wave { animation: none; }
 }
+/* phones: the intro lives in the welcome screen, so the panel's copy at the foot of the page (under the timeline) is hidden */
+@media (max-width: 640px) {
+  body:not(.welcome) #detail:not(.has-word) { display: none; }
+}
