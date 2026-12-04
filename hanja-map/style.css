@@ -1470,7 +1470,7 @@ body.drawer-open { overflow: hidden; }
 .wa-section { margin-top: 56px; }
 .wa { display: grid; grid-template-columns: 150px repeat(4, minmax(0, 1fr)); }
 .wa-c { min-width: 0; padding: 18px 20px; color: #fff; }
-.wa-k { background: #000; } .wa-z { background: var(--zh); } .wa-j { background: var(--ja); } .wa-v { background: var(--vi); }
+.wa-k { background: #4a4540; }   /* the same warm charcoal as the Korean card in the side panel */ .wa-z { background: var(--zh); } .wa-j { background: var(--ja); } .wa-v { background: var(--vi); }
 .wa-c.off { background: #f1ede6; color: #8a8478; }
 .wa-z.off { background: #f6e6e2; } .wa-j.off { background: #e5e9f1; } .wa-v.off { background: #e4eee9; }
 .wa-head { padding-bottom: 4px; }
@@ -1580,7 +1580,7 @@ body.drawer-open { overflow: hidden; }
 @media (max-width: 640px) { .share-corner { top: 18px; right: 12px; } .sd { width: 12px; height: 12px; } }
 
 /* Word page: two cards under the table, lined up with the coloured columns */
-.wa-notes { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; margin: 28px 0 0 150px; }
+.wa-notes { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px 48px; margin: 28px 0 0 150px; }
 .wa-note-card { border-radius: 10px; background: #f4f1ec; padding: 20px 22px; }
 .wa-note-card h3 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
 .wa-why-row { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; margin-top: 8px; font-size: 13.5px; line-height: 1.45; }
@@ -1805,7 +1805,7 @@ body.drawer-open { overflow: hidden; }
   --key-hover: #e4d7bd;
   --key-card: #f5eddd;    /* a word card's face, a little lighter so the grid stays airy */
   --key-dark: #2a2723;    /* a key that's on */
-  --key-lip: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 0 #d3c4a6, 0 3.5px 0 #a8987a;
+  --key-lip: 0 1px 0 #d3c4a6, 0 3.5px 0 #a8987a;
   --key-in: inset 0 1px 2px rgba(0, 0, 0, 0.3);    /* pressed in */
   --press: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.1s ease;
 }
@@ -1836,7 +1836,7 @@ body.drawer-open { overflow: hidden; }
 /* Cards are keys too, with a lighter face */
 .card, .word-chip, .tl-w { border: 0 !important; border-radius: 6px; background: var(--key-card); box-shadow: var(--key-lip); transition: var(--press); }
 /* on word cards the language strip runs to the bottom, so the lip there is one dark edge, with no light layer between */
-.card, .word-chip { box-shadow: inset 0 0 0 1px #d6c6a4, inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2.5px 0 #a8987a; }   /* a fine outline, so cards stand off the white page */
+.card, .word-chip { box-shadow: inset 0 0 0 1px #d6c6a4, 0 2.5px 0 #a8987a; }   /* a fine outline, so cards stand off the white page */
 #detail .lang-card:not(.missing) { border: 0; border-radius: 8px; box-shadow: 0 1px 0 #0d0c0b, 0 3.5px 0 #6a645a; transition: var(--press); }
 #detail .lang-card[data-lang="ko"]:not(.missing) { box-shadow: 0 1px 0 #000, 0 4.5px 0 #000; }   /* Korean: a darker, deeper lip than the others */
 
@@ -1883,12 +1883,12 @@ body.drawer-open { overflow: hidden; }
 /* the intro's example word, a key on the black panel */
 #detail .intro .intro-example {
   border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 1px 0 rgba(255, 255, 255, 0.2), 0 3.5px 0 rgba(255, 255, 255, 0.4);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2), 0 3.5px 0 rgba(255, 255, 255, 0.4);
   transition: var(--press);
 }
 @media (hover: hover) { #detail .intro .intro-example:hover {
   border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 1px 0 rgba(255, 255, 255, 0.2), 0 3.5px 0 rgba(255, 255, 255, 0.4);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2), 0 3.5px 0 rgba(255, 255, 255, 0.4);
   transition: var(--press);
 } }
 @media (hover: hover) { #detail .intro .intro-example:hover { background: rgba(255, 255, 255, 0.16); } }
@@ -1966,8 +1966,6 @@ body.drawer-open { overflow: hidden; }
    hanging below it */
 .search-wrap #random { align-self: flex-start; height: calc(34px - 3.5px); }
 @media (max-width: 640px) { .search-wrap #random { height: calc(38px - 3.5px); } }
-/* no light top edge on the dice: on the white page it disappears and makes the key look 1px lower than the search box */
-.search-wrap #random { box-shadow: 0 1px 0 #d3c4a6, 0 3.5px 0 #a8987a; }
 
 /* ---------- First-visit guide, in the site's language ---------- */
 /* the note stays black, like the intro panel; its buttons are keys: Next a cream hanji key, Back a dark key,
@@ -1984,10 +1982,103 @@ body.drawer-open { overflow: hidden; }
 @media (hover: hover) { .guide-tip .guide-next:hover { background: var(--key-hover); } }
 .guide-tip .guide-prev {
   padding: 0 14px; background: rgba(255, 255, 255, 0.1); color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 1px 0 rgba(255, 255, 255, 0.2), 0 3.5px 0 rgba(255, 255, 255, 0.4);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2), 0 3.5px 0 rgba(255, 255, 255, 0.4);
 }
 @media (hover: hover) { .guide-tip .guide-prev:hover { background: rgba(255, 255, 255, 0.16); color: #fff; } }
 .guide-tip .guide-next:active, .guide-tip .guide-prev:active { transform: translateY(3px); box-shadow: var(--key-in); }
 .guide-tip .guide-skip { height: auto; padding: 0; background: none; color: rgba(255, 255, 255, 0.75);
   text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255, 255, 255, 0.4); }
 @media (hover: hover) { .guide-tip .guide-skip:hover { background: none; color: #fff; text-decoration-color: #fff; } }
+
+/* ---------- Timeline (T1): each era a card hung on the line, events as year tags between them ---------- */
+.tl { padding-left: 120px; }
+.tl::before { left: 96px; top: 12px; bottom: 12px; width: 2px; }
+.tl-era { margin-bottom: 22px; padding: 22px 26px 24px; border-radius: 10px; background: #fbf8f2; box-shadow: inset 0 0 0 1px #e4dac8; }
+.tl-era::before { left: -31px; top: 24px; width: 16px; height: 16px; box-shadow: 0 0 0 4px #fff; }
+.tl-yr { left: -120px; top: 23px; width: 84px; font-size: 13px; font-weight: 700; color: #000; }
+.tl-era h3 { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; }
+.tl-blurb { margin: 6px 0 16px; max-width: 620px; font-size: 15px; font-weight: 400; line-height: 1.5; color: #333; }
+.tl-history { max-width: 700px; margin: 0; }
+.tl-history p { color: #3d3832; }
+.tl-history .tl-sources { margin-top: 2px; }
+.tl-foot { margin-top: 18px; padding-top: 16px; border-top: 1px solid #ece4d6; }
+.tl-count { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #6a645a; }
+.tl-words { gap: 10px 8px; }
+.tl-w { padding: 7px 11px; }
+.tl-event { display: flex; align-items: center; gap: 10px; margin: 0 0 22px; font-size: 14px; color: #000; }
+.tl-event::before { left: -29px; top: 50%; width: 12px; height: 12px; margin-top: -6px; background: #fff; box-shadow: inset 0 0 0 2px #000, 0 0 0 3px #fff; }
+.tl-event-yr { position: static; flex: none; width: auto; padding: 3px 9px; border-radius: 4px; background: #000; color: #fff; font-size: 12.5px; font-weight: 700; text-align: left; }
+.tl-event a { color: #000; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #b9b2a5; }
+@media (hover: hover) { .tl-event a:hover { color: #000; text-decoration-color: #000; } }
+.tl-event + .tl-event { margin-top: 0; }
+.tl-event + .tl-era { margin-top: 0; }
+@media (max-width: 640px) {
+  .tl { padding-left: 24px; }
+  .tl::before { left: 5px; }
+  .tl-era { padding: 16px 16px 18px; }
+  .tl-era::before { left: -25px; top: 19px; width: 12px; height: 12px; box-shadow: 0 0 0 3px #fff; }
+  .tl-yr { position: static; width: auto; margin: 0 0 4px; text-align: left; }
+  .tl-era h3 { font-size: 20px; }
+  .tl-blurb { font-size: 14.5px; }
+  .tl-event { align-items: flex-start; }
+  .tl-event::before { left: -23px; top: 5px; margin-top: 0; width: 10px; height: 10px; }
+}
+
+/* ---------- Word page: each reading is a key you press to hear it ---------- */
+.wa-c .wa-read.wa-key {
+  display: inline-flex; align-items: center; gap: 10px; width: auto; height: auto; max-width: 100%; margin: 8px 0 4px; padding: 7px 10px 7px 12px;
+  border: 0; border-radius: 6px; background: rgba(255, 255, 255, 0.14); color: inherit; text-align: left; cursor: pointer;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 3.5px 0 rgba(0, 0, 0, 0.35); transition: var(--press);
+}
+.wa-c .wa-read.wa-key { flex-wrap: nowrap; }
+/* ordinary text, not a flex box: the pinyin is split into one span per syllable, and the spaces between them
+   would disappear in a flex box */
+.wa-key-text { display: block; flex: 0 1 auto; min-width: 0; }
+.wa-key-text small { margin-left: 8px; white-space: nowrap; }
+.wa-key-text:empty { display: none; }   /* a key with only a speaker (Vietnamese) */
+.wa-c .wa-read.wa-key .speaker { flex: none; position: static; width: 22px; height: 17px; }
+@media (hover: hover) { .wa-c .wa-read.wa-key:hover { background: rgba(255, 255, 255, 0.24); } }
+.wa-c .wa-read.wa-key:active { transform: translateY(3px); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3); }
+.wa-c .wa-read.wa-key.no-voice { opacity: 0.5; }
+.wa-read.wa-key + .wa-read.wa-key { margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .wa-c .wa-read.wa-key { transition: none; transform: none !important; } }
+
+/* ---------- Timeline: more room to breathe ---------- */
+.tl-era { margin-bottom: 34px; padding: 34px 40px 38px; }
+.tl-era::before { top: 37px; }
+.tl-yr { top: 36px; }
+.tl-era h3 { font-size: 25px; }
+.tl-blurb { margin: 12px 0 26px; line-height: 1.55; }
+.tl-history p { margin: 0 0 16px; line-height: 1.75; }
+.tl-history .tl-sources { margin-top: 4px; }
+.tl-foot { margin-top: 30px; padding-top: 26px; }
+.tl-count { margin-bottom: 16px; }
+.tl-words { gap: 14px 10px; }
+.tl-event { margin: 0 0 34px; }
+.tl-event + .tl-event { margin-top: -10px; }   /* events in a row stay a little closer to each other */
+@media (max-width: 640px) {
+  .tl-era { margin-bottom: 28px; padding: 24px 20px 26px; }
+  .tl-era::before { top: 27px; }
+  .tl-blurb { margin: 8px 0 20px; }
+  .tl-history p { margin-bottom: 14px; line-height: 1.7; }
+  .tl-foot { margin-top: 24px; padding-top: 22px; }
+  .tl-words { gap: 12px 8px; }
+  .tl-event { margin-bottom: 28px; }
+}
+
+/* ---------- Timeline: each era folds to its summary ---------- */
+.tl-era.folded { padding-bottom: 30px; }
+.tl-era.folded .tl-blurb { margin-bottom: 20px; }
+.tl-toggle {
+  display: inline-flex; align-items: center; gap: 10px; margin-top: 26px; padding: 9px 14px; border: 0; border-radius: 6px;
+  background: var(--key); box-shadow: var(--key-lip); font-size: 14px; color: #000; cursor: pointer; transition: var(--press);
+}
+.tl-era.folded .tl-toggle { margin-top: 0; }
+.tl-chev { font-size: 11px; }
+@media (hover: hover) { .tl-toggle:hover { background: var(--key-hover); } }
+.tl-toggle:active { transform: translateY(3px); box-shadow: var(--key-in); }
+@media (prefers-reduced-motion: reduce) { .tl-toggle { transition: none; transform: none !important; } }
+.tl-toggle-row { display: flex; align-items: center; gap: 14px; }
+.tl-toggle-count { font-size: 13px; color: #6a645a; }
+.tl-chev { display: inline-flex; font-size: 0; }
+.tl-chev svg { display: block; }

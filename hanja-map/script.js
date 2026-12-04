@@ -239,6 +239,7 @@ function refresh() {
 let TL = null;
 const TL_SHOWN = 16;
 const tlOpen = new Set();   // eras showing all their words
+const tlEra = new Set();    // eras opened past their summary, to show their history and words (all start folded)
 function timelineData() {
   if (TL) return TL;
   const index = new Map(WORDS.map((w, i) => [w[HANGUL] + "|" + w[HANJA], i]));
@@ -269,7 +270,33 @@ function renderTimeline() {
     const list = items.filter(it => shown.has(it.i));
     total += list.length;
     const sec = el("section", "tl-era");
+    sec.dataset.era = era.id;
     sec.append(el("div", "tl-yr", era.years), el("h3", "", era.title), el("p", "tl-blurb", era.blurb));
+    // Each era starts folded: dates, title and summary, with a key that opens its history and words
+    const opened = tlEra.has(era.id);
+    const toggle = el("button", "tl-toggle");
+    toggle.type = "button";
+    toggle.setAttribute("aria-expanded", String(opened));
+    // the same thin chevron as the side panel's tab, pointing down to open and up to fold
+    const chev = el("span", "tl-chev");
+    chev.innerHTML = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (opened ? "M2.5 7.5 6 4l3.5 3.5" : "M2.5 4.5 6 8l3.5-3.5") + '"/></svg>';
+    toggle.append(el("span", "", opened ? "Show less" : "Read more"), chev);
+    toggle.addEventListener("click", () => {
+      if (opened) { tlEra.delete(era.id); tlOpen.delete(era.id); } else tlEra.add(era.id);
+      renderTimeline();
+      // after folding, keep the era's card in view (its "Show less" was at the bottom of a long card)
+      const s2 = document.querySelector('#timeline .tl-era[data-era="' + era.id + '"]');
+      if (opened && s2) s2.scrollIntoView({ block: "nearest" });
+      if (s2) s2.querySelector(".tl-toggle").focus({ preventScroll: true, focusVisible: false });
+    });
+    sec.classList.toggle("folded", !opened);
+    if (!opened) {
+      // folded: the key, with the era's word count in small text beside it
+      const row = el("div", "tl-toggle-row");
+      row.append(toggle, el("span", "tl-toggle-count", list.length.toLocaleString() + (list.length === 1 ? " word" : " words")));
+      sec.appendChild(row); line.appendChild(sec); addEvents(era); return;
+    }
     // the history behind the era, with where it comes from
     if (era.history) {
       const hist = el("div", "tl-history");
@@ -285,6 +312,9 @@ function renderTimeline() {
       }
       sec.appendChild(hist);
     }
+    // the era's words, at the bottom of its card under a count
+    const foot = el("div", "tl-foot");
+    foot.appendChild(el("p", "tl-count", list.length.toLocaleString() + (list.length === 1 ? " word" : " words")));
     const words = el("div", "tl-words");
     if (!list.length) words.appendChild(el("span", "tl-none", "No words here with these filters."));
     const all = tlOpen.has(era.id);
@@ -310,18 +340,54 @@ function renderTimeline() {
       more.addEventListener("click", () => { all ? tlOpen.delete(era.id) : tlOpen.add(era.id); renderTimeline(); });
       words.appendChild(more);
     }
-    sec.appendChild(words);
+    foot.appendChild(words);
+    sec.appendChild(foot);
+    sec.appendChild(toggle);
     line.appendChild(sec);
-    // events that happened after this era, as small marks on the line
+    addEvents(era);
+  });
+  // events that happened after an era, as small marks on the line
+  function addEvents(era) {
     (typeof TIMELINE_EVENTS === "undefined" ? [] : TIMELINE_EVENTS).filter(ev => ev.after === era.id).forEach(ev => {
+      // a small black year tag on the line, and the event itself as the link to its source
       const e = el("p", "tl-event");
-      e.append(el("span", "tl-event-yr", ev.year), document.createTextNode(ev.text + " "));
-      if (ev.url) e.appendChild(makeLink(ev.url, "↗"));
+      e.appendChild(el("span", "tl-event-yr", ev.year));
+      e.appendChild(ev.url ? makeLink(ev.url, ev.text + " ↗") : el("span", "", ev.text));
       line.appendChild(e);
     });
-  });
+  }
   box.append(el("p", "tl-note", total.toLocaleString() + " words with a documented origin, by the era they came from. " +
     "Click one to see its story."), line);
+  // an era opened with "+ more" folds back by itself once it has scrolled completely out of view
+  if (tlObserver) tlObserver.disconnect();
+  tlObserver = null;
+  const open = [...line.querySelectorAll(".tl-era")].filter(sec => tlOpen.has(sec.dataset.era) || tlEra.has(sec.dataset.era));
+  if (open.length && "IntersectionObserver" in window) {
+    tlObserver = new IntersectionObserver(entries => entries.forEach(en => {
+      // (above or below: by which half of the window it left from; on a computer the timeline scrolls inside
+      // the area under the header, so an era above it can still end below the window's top edge)
+      const id = en.target.dataset.era;
+      if (!en.isIntersecting && (tlOpen.has(id) || tlEra.has(id))) foldEra(id, en.boundingClientRect.top < window.innerHeight / 2);
+    }));
+    // start watching once it has been seen, so an era opened just out of view isn't folded straight away
+    requestAnimationFrame(() => open.forEach(sec => tlObserver && tlObserver.observe(sec)));
+  }
+}
+let tlObserver = null;
+// Folds an era back to its first words. If it was above the screen, the scroll moves up by the height it lost,
+// so what's on screen doesn't jump.
+function foldEra(id, above) {
+  const find = () => document.querySelector('#timeline .tl-era[data-era="' + id + '"]');
+  const before = find() ? find().offsetHeight : 0;
+  // on a computer the timeline scrolls inside its own box; on a phone the whole page scrolls
+  const tl = $("timeline");
+  const inBox = /auto|scroll/.test(getComputedStyle(tl).overflowY);
+  const y = inBox ? tl.scrollTop : window.scrollY;   // redrawing briefly empties the timeline, which can reset this
+  tlOpen.delete(id);
+  tlEra.delete(id);
+  renderTimeline();
+  const d = above ? before - (find() ? find().offsetHeight : 0) : 0;
+  if (inBox) tl.scrollTop = y - d; else window.scrollTo(0, y - d);
 }
 // The origin story for the side panel: the etymology from the word's Wiktionary entry, fetched when it's first shown
 const TL_LANG = { k: "Korean", z: "Chinese", j: "Japanese" };
@@ -2458,11 +2524,16 @@ function renderWordPage(i) {
 
   // the whole word in each language
   gut("wa-corner");
+  // each reading is one key: the reading, its label and the speaker together, pressed to hear it
   const line = (text, play, label, small) => {
-    const r = el("div", "wa-read");
-    r.append(document.createTextNode(text));
-    if (small) { const s = el("small", "", small.text); if (small.lang) s.lang = small.lang; r.appendChild(s); }
-    if (play) r.appendChild(playButton(label, text, play));
+    const r = play ? playButton(label, text, play) : el("div", "wa-read");
+    if (play) r.classList.add("wa-read", "wa-key");
+    const speaker = play ? r.firstChild : null;
+    const bits = [];
+    if (text) bits.push(document.createTextNode(text));
+    if (small) { const s = el("small", "", small.text); if (small.lang) s.lang = small.lang; bits.push(s); }
+    if (speaker) r.insertBefore(el("span", "wa-key-text"), speaker).append(...bits);
+    else r.append(...bits);
     return r;
   };
   const top = (c, written, lang, reads, mean) => {
@@ -2657,7 +2728,8 @@ function showGuide() {
     const t = st.target();
     if (t && t.scrollIntoView) t.scrollIntoView({ block: "nearest" });
     requestAnimationFrame(place);
-    next.focus();
+    // focus goes to Next so Enter moves on, without drawing the focus ring (tabbing to a button still shows it)
+    next.focus({ focusVisible: false });
   };
   const close = () => {
     document.removeEventListener("keydown", onKey, true);
