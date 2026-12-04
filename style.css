@@ -2303,3 +2303,6 @@ html { -webkit-tap-highlight-color: transparent; }
 /* Read more: its text sat high (extra padding under it); centred, with the capitals in the middle */
 .tl-toggle { height: 32px; padding-top: 2px; padding-bottom: 0; }
 @media (max-width: 640px) { .tl-toggle { height: 32px; padding-top: 3px; padding-bottom: 0; } }
+/* The suggestions list is exactly as wide as the search box, not the box plus the dice beside it
+   (the dice is 40px wide with an 8px gap) */
+.search-wrap #suggestions { right: 48px; }
