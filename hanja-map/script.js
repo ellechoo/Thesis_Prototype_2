@@ -1352,7 +1352,11 @@ function renderIntro() {
   panel.appendChild(box);
 }
 
+const isPhone = () => window.matchMedia("(max-width: 640px)").matches;
+let phoneScroll = null;   // where the list was on a phone when a word was opened, to come back to the same place
 function select(i, keepPanel = false) {
+  // Phones have no side panel: choosing a word opens its full page instead of a sheet from the bottom
+  if (isPhone() && !keepPanel) { phoneScroll = window.scrollY; openWord(i); return; }
   state.selected = i;
   // choosing a word while the side panel is folded away opens it again, so the word's details are in view
   if (!keepPanel && panelCollapsed()) setPanelCollapsed(false);
@@ -1376,7 +1380,7 @@ function select(i, keepPanel = false) {
 const CAN_HOVER = window.matchMedia("(hover: hover) and (pointer: fine)");
 let previewTimer = null, previewShown = -1;
 function hoverPreview(i) {
-  if (!CAN_HOVER.matches || panelCollapsed()) return;
+  if (!CAN_HOVER.matches || panelCollapsed() || isPhone()) return;   // a narrow window has no side panel to preview in
   clearTimeout(previewTimer);
   if (i >= 0) {
     previewTimer = setTimeout(() => {
@@ -1408,9 +1412,13 @@ function renderPanel(i, preview) {
   panel.classList.toggle("previewing", !!preview);
   document.body.classList.remove("intro-showing");
 
-  // The English meaning, as the panel's heading
+  // The Korean word above the English heading, so it's clear which word this is before the cards
   const meaning = meaningOf(i);
   const head = el("div", "panel-head");
+  const ko = el("p", "panel-ko", w[HANGUL] + " ");
+  ko.lang = "ko";
+  ko.appendChild(el("span", "hj", w[HANJA]));
+  head.appendChild(ko);
   head.appendChild(withMark(el("h2", "panel-en", meaning.short), meaning));
   if (meaning.source !== "ko") head.appendChild(el("p", "panel-note", meaning.source === "chars"
     ? "No English meaning in the Korean dictionaries; these are its characters' meanings."
@@ -1419,16 +1427,13 @@ function renderPanel(i, preview) {
 
   langCards(i).forEach(c => panel.appendChild(c));
 
-  // "Trace its roots": a small link under the English heading to the word's full page, naming its characters
+  // "Trace its roots": a full-width key under the heading, to the word's full page, with its characters on the right
   const open = el("button", "trace-link");
   open.type = "button";
   open.setAttribute("aria-label", "Trace the roots of " + w[HANGUL] + ": open its full breakdown");
-  open.append(document.createTextNode("Trace its roots: "));
-  Array.from(w[HANJA]).forEach((c, k) => {
-    if (k) open.append(document.createTextNode(" + "));
-    open.appendChild(el("b", "", c));
-  });
-  open.append(document.createTextNode(" →"));
+  const chars = el("span", "trace-chars", Array.from(w[HANJA]).join(" ") + " →");
+  chars.lang = "ko";
+  open.append(el("span", "", "Trace its roots"), chars);
   open.addEventListener("click", () => openWord(i));
   head.appendChild(open);
 
@@ -1439,7 +1444,9 @@ function renderPanel(i, preview) {
 
 // One card per language, all built the same way: used by the side panel and the word page. Each whole card is a play
 // button for that language. Languages that don't have the word are greyed out and go at the end, after the ones that do.
-function langCards(i) {
+// inline: languages without the word keep their place (Chinese, Japanese, Vietnamese, the same order as the strip on
+// the word cards) instead of going at the end
+function langCards(i, inline = false) {
   const w = WORDS[i], meaning = meaningOf(i), cards = [];
   const missing = [];
   cards.push(soundCard({
@@ -1459,16 +1466,16 @@ function langCards(i) {
           text: zhForm(w), forms: w[YUE] ? [zhForm(w), w[YUE].replace(/ /g, "")] : [], unavailable: !w[YUE] && "No Cantonese reading found for this word" }
       ]
     }));
-  } else missing.push(missingCard("Chinese", "Not a word in Chinese"));
+  } else (inline ? cards : missing).push(missingCard("Chinese", "Not a word in Chinese", inline));
   if (w[JP_MEANING]) cards.push(soundCard({
     label: "Japanese", definition: w[JP_MEANING],
     variants: [{ lang: "ja", word: w[JP_FORM] || w[HANJA], reading: romajiWithMacrons(JP_ROMAN[i]), text: w[JP_READING],
                  forms: [w[JP_FORM], w[HANJA], w[JP_READING], romajiWithMacrons(JP_ROMAN[i])] }]
-  })); else missing.push(missingCard("Japanese", "Not a word in Japanese"));
+  })); else (inline ? cards : missing).push(missingCard("Japanese", "Not a word in Japanese", inline));
   if (w[VI_WORD]) cards.push(soundCard({
     label: "Vietnamese", definition: w[VI_MEANING],
     variants: [{ lang: "vi", word: w[VI_WORD], reading: "", text: w[VI_WORD], forms: [w[VI_WORD]] }]
-  })); else missing.push(missingCard("Vietnamese", "Not a word in Vietnamese"));
+  })); else (inline ? cards : missing).push(missingCard("Vietnamese", "Not a word in Vietnamese", inline));
   return cards.concat(missing);
 }
 
@@ -1638,9 +1645,12 @@ function dualCard(o) {
   return card;
 }
 
-function missingCard(lang, text) {
-  const card = el("div", "lang-card missing");
-  card.appendChild(el("div", "lang-def", text));   // "Not a word in Japanese" says it all
+function missingCard(lang, text, named = false) {
+  const card = el("div", "lang-card missing" + (named ? " in-place" : ""));
+  const def = el("div", "lang-def");
+  if (named) def.append(el("b", "", lang), document.createTextNode(" · " + text.charAt(0).toLowerCase() + text.slice(1)));
+  else def.textContent = text;   // "Not a word in Japanese" says it all
+  card.appendChild(def);
   return card;
 }
 
@@ -2161,7 +2171,12 @@ function route() {
   document.title = "Hanja Roots";
   if (!wasSub) return;
   if (galleryDirty) { galleryDirty = false; refresh(); }
-  if (last >= 0) select(last, true);   // coming back from a page leaves the panel as it was
+  if (last >= 0 && !isPhone()) select(last, true);   // coming back from a page leaves the panel as it was (phones have none)
+  if (isPhone()) state.selected = -1;   // nothing stays selected on a phone, so tapping the same word again opens it again
+  if (isPhone() && phoneScroll !== null) {
+    const y = phoneScroll; phoneScroll = null;
+    requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, y)));
+  }
   if (state.view === "map") relayoutMap();
   else {
     $("list-wrap").scrollTop = listScroll;
@@ -2574,18 +2589,20 @@ if (wordFromHash() >= 0 || location.hash === "#about") route();
 // beside it. Not shown when the tab opens straight onto a word page or About.
 const GUIDE_KEY = "hanja-roots-guide-seen";
 const GUIDE_STEPS = [
-  { title: "Every card is a Korean word", text: "Each one is built from Chinese characters. Click a card to see it in Chinese, Japanese, and Vietnamese.",
+  { title: "Every card is a Korean word",
+    text: () => "Each one is built from Chinese characters. The strip down its right edge shows which other languages share it: " +
+      "Chinese, Japanese and Vietnamese, top to bottom. " + (isPhone() ? "Tap a card to open the word." : "Click a card to see it in each language."),
     target: () => document.querySelector("#list .card") },
-  { title: "Hear it and trace its roots", text: "Here's a word up close. Press a speaker to listen, or “Trace its roots” to open the word character by character.",
+  { title: "Hear it and trace its roots", text: "Here's a word up close. Press a language’s card to hear it, or “Trace its roots” to open the word character by character.",
     // shows the first card's word in the panel (not on phones, or when the panel is folded away)
-    skip: () => window.innerWidth <= 640 || panelCollapsed(),
-    enter: g => { const c = document.querySelector("#list .card"); if (c && state.selected < 0) { select(+c.dataset.index); g.selectedByGuide = true; } },
+    skip: () => isPhone() || panelCollapsed(),
+    enter: g => { const c = document.querySelector("#list .card"); if (c && state.selected < 0) { select(+c.dataset.index, true); g.selectedByGuide = true; } },
     target: () => $("detail") },
-  { title: "Narrow it down", text: "Pick languages to see only the words they share, or sort the list by any language.",
+  { title: "Narrow it down", text: "Turn on languages to see only the words they share. Sort by any language, and every card leads with that language’s word.",
     target: () => document.querySelector(".filter-row") },
   { title: "Jump through the alphabet", text: "Click a letter to skip straight to it. The letters follow whichever language you sort by.",
     skip: () => $("az").hidden, target: () => $("az") },
-  { title: "See the whole picture", text: "Switch views here: the summary shows every word at once, and the timeline shows where words came from.",
+  { title: "See the whole picture", text: "Switch views here. The overview groups every word by the languages it’s found in, and the timeline shows when words came into Korean.",
     target: () => document.querySelector(".view-switch") }
 ];
 function showGuide() {
@@ -2634,7 +2651,7 @@ function showGuide() {
     if (st.enter) st.enter(g);
     count.textContent = (k + 1) + " of " + steps.length;
     title.textContent = st.title;
-    text.textContent = st.text;
+    text.textContent = typeof st.text === "function" ? st.text() : st.text;
     prev.hidden = k === 0;
     next.textContent = k === steps.length - 1 ? "Start exploring" : "Next";
     const t = st.target();
@@ -2698,7 +2715,8 @@ function joinLastWords(root) {
       const m = /[ \t\n\r]+(?=[^ \t\n\r]*$)/.exec(t);   // the last run of breakable spaces
       if (!m) { tail += t.length; continue; }
       const before = t.slice(0, m.index) + nodes.slice(0, k).map(n => n.nodeValue).join("");
-      if (tail + t.length - m.index - m[0].length <= 20 && /\S/.test(before))
+      // only when two or more words come before the pair: in "a respectable distance" it would leave "a" alone
+      if (tail + t.length - m.index - m[0].length <= 20 && before.trim().split(/\s+/).length >= 3)
         nodes[k].nodeValue = v.slice(0, m.index) + "\u00A0" + v.slice(m.index + m[0].length);
       return;
     }
