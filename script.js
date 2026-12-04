@@ -2202,7 +2202,7 @@ function revealInList(i) {
 document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
 
 $("about-open").addEventListener("click", () => openAbout());
-$("page-about").addEventListener("click", () => openAbout());   // on word pages, About sits beside the title
+$("page-about").addEventListener("click", () => { if (location.hash === "#about") window.scrollTo({ top: 0, behavior: "smooth" }); else openAbout(); });   // on word pages, About sits beside the title
 
 // The title in the top bar resets the gallery to how it looks on arrival: no search, no filters,
 // Everyday off, no word selected, the summary view
@@ -2340,7 +2340,10 @@ function route() {
   $("word-page").hidden = !sub;
   $("word-content").hidden = !(i >= 0);
   $("about-content").hidden = !about;
-  $("page-about").hidden = about;   // shown on word pages, not on the About page itself
+  // the ? is on every page; on the About page itself it shows as the page you're on
+  $("page-about").classList.toggle("is-here", about);
+  if (about) $("page-about").setAttribute("aria-current", "page"); else $("page-about").removeAttribute("aria-current");
+  if (!(i >= 0)) document.querySelectorAll(".page-bar .share-corner").forEach(e => e.remove());   // a word's dots leave with the word
   [document.querySelector(".topbar"), document.querySelector(".layout")].forEach(e => { e.hidden = sub; });
   pageIndex = i;
 
@@ -2623,7 +2626,9 @@ function renderWordPage(i) {
   dotsBtn.addEventListener("click", () => { const open = !share.classList.contains("open"); share.classList.toggle("open", open); dotsBtn.setAttribute("aria-expanded", String(open)); });
   share.addEventListener("mouseleave", () => { share.classList.remove("open"); dotsBtn.setAttribute("aria-expanded", "false"); });
   share.append(dotsBtn, pop);
-  page.appendChild(share);
+  // phones: the dots sit in the page's top bar, level with the Hanja Roots title, and stay there as the page scrolls
+  document.querySelectorAll(".page-bar .share-corner").forEach(e => e.remove());
+  if (isPhone()) document.querySelector(".page-bar").appendChild(share); else page.appendChild(share);
   page.appendChild(hero);
 
   // One table in the languages' colours: a column each for Korean, Chinese, Japanese, and Vietnamese, running from the
