@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hanja Roots</title>
+  <!-- Fonts: LINE Seed (in fonts/) for English, Korean, and traditional characters, and LINE Seed JP for Japanese; Noto Sans
+       for what LINE Seed lacks (accented letters such as Vietnamese and pinyin, simplified Chinese, a few rare Hanja) -->
+  <link rel="preload" href="fonts/LINESeedSans-Rg.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/LINESeedSansKR-Rg.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&family=Noto+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+KR:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css?v=20261120q">
+</head>
+<body>
+
+  <main class="layout">
+    <!-- Left column: the top bar over the words. The side panel on the right runs the full height of the window. -->
+    <div class="main-col">
+    <header class="topbar">
+      <div class="brand">
+        <h1><button type="button" id="home" title="Back to the start">Hanja Roots</button></h1>
+        <span class="about-slot"><button type="button" id="about-open">About</button></span>
+      </div>
+      <div class="search-wrap">
+        <label for="search" class="visually-hidden">Search a word in any language, or in English</label>
+        <input id="search" type="search" placeholder="Search" title="Search in any language, or in English" autocomplete="off"
+               aria-controls="suggestions" aria-expanded="false">
+        <div id="suggestions" role="listbox" hidden></div>
+        <button type="button" id="random" class="dice" aria-label="Random word" title="Random word">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+        </button>
+      </div>
+      <div class="view-switch" role="group" aria-label="View">
+        <button type="button" data-view="list" aria-pressed="true" aria-label="List" title="List">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg>
+        </button>
+        <button type="button" data-view="map" aria-pressed="false" aria-label="Overview" title="Overview">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="4.5" cy="5" r="1.7"/><circle cx="9.5" cy="5" r="1.7"/><circle cx="4.5" cy="12" r="1.7"/><circle cx="9.5" cy="12" r="1.7"/><circle cx="14.5" cy="12" r="1.7"/><circle cx="4.5" cy="19" r="1.7"/><circle cx="9.5" cy="19" r="1.7"/><circle cx="14.5" cy="19" r="1.7"/><circle cx="19.5" cy="19" r="1.7"/></svg>
+        </button>
+        <button type="button" data-view="timeline" aria-pressed="false" aria-label="Timeline" title="Timeline">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12"/><path d="M7 3c0 4.5 5 6 5 9s-5 4.5-5 9M17 3c0 4.5-5 6-5 9s5 4.5 5 9"/><path d="M9.5 19.5h5L12 16.5z" fill="currentColor" stroke="none"/></svg>
+        </button>
+      </div>
+    </header>
+    <section id="view">
+      <div class="filter-row">
+        <div id="groups"></div>
+        <!-- Everyday words switch: hidden for now (set state.everyday in script.js still works if it comes back) -->
+        <span class="filter-divider" aria-hidden="true" hidden></span>
+        <button type="button" id="everyday" hidden class="switch" role="switch" aria-checked="false"
+                title="Show only (in the list) or highlight (in the map) the 2,183 words Korean learners meet first"><span class="switch-track" aria-hidden="true"></span>Everyday words</button>
+        <span class="row-break" aria-hidden="true"></span>
+        <p id="status" aria-live="polite"></p>
+        <!-- List view only: the order of the cards -->
+        <div id="sort" class="sort-menu" hidden>
+          <span class="sort-label" id="sort-label">Sort by</span>
+          <button type="button" id="sort-button" class="sort-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="sort-label sort-button"></button>
+          <div id="sort-pop" class="sort-pop" role="listbox" aria-labelledby="sort-label" hidden></div>
+        </div>
+      </div>
+      <div id="map-wrap" hidden>
+        <!-- Arrange by (Languages / Number of characters / Learner level): hidden for now; script.js still supports it if it comes back
+        <div class="map-bar">
+          <label class="map-bar-label" for="arrange">Arrange by</label>
+          <select id="arrange">
+            <option value="lang">Languages</option>
+            <option value="length">Number of characters</option>
+            <option value="level">Learner level</option>
+          </select>
+        </div>
+        -->
+        <canvas id="map" aria-label="Every Korean word as a dot, arranged by the languages that share it, its number of characters, or its learner level"></canvas>
+        <button type="button" id="reset-view" hidden>Reset view</button>
+        <div id="map-blocks" hidden></div>
+        <button type="button" id="map-back" hidden>← All groups</button>
+      </div>
+      <div id="list-wrap">
+        <div id="list"></div>
+        <p id="list-end"></p>
+      </div>
+      <nav id="az" aria-label="Jump to a letter" hidden></nav>
+      <div id="timeline" hidden></div>
+    </section>
+    </div>
+
+    <aside id="detail" aria-live="polite"></aside>
+    <!-- The side panel folds away to a narrow strip (larger screens only) -->
+    <button type="button" id="panel-toggle" aria-label="Hide the side panel" title="Hide panel" aria-controls="detail">›</button>
+    <aside id="rail" hidden></aside>
+  </main>
+  <!-- Phones: behind the word sheet; a tap here closes it -->
+  <div id="sheet-backdrop"></div>
+
+  <div id="word-page" hidden>
+    <nav class="page-bar" aria-label="Page">
+      <span class="page-brand">
+        <button type="button" id="back" class="page-site" aria-label="Hanja Roots, back to the gallery" title="Back to the gallery">Hanja Roots</button>
+        <span class="about-slot"><button type="button" id="page-about">About</button></span>
+      </span>
+    </nav>
+    <main id="word-content"></main>
+    <main id="about-content" hidden>
+      <!-- Contents, kept in view on wide screens -->
+      <nav class="about-toc" aria-label="On this page">
+        <p class="about-toc-title">On this page</p>
+        <a href="#" data-jump="about-story">The story</a>
+        <a href="#" data-jump="about-words">What's here</a>
+        <a href="#" data-jump="about-use">Reading the site</a>
+        <a href="#" data-jump="about-ref">Reference</a>
+      </nav>
+
+      <div class="about-body">
+        <header class="about-hero">
+          <h1 id="about-title" tabindex="-1">About Hanja Roots</h1>
+          <p class="about-lead">Korean, Chinese, Japanese, and Vietnamese were all once written with Chinese characters. Hanja Roots
+             gathers 21,838 Korean words whose characters are also a word in at least one of the other three, and shows what each
+             one means and how it sounds in every language that shares it.</p>
+        </header>
+
+        <!-- Why the words are shared, with one word followed across all four languages -->
+        <section id="about-story" class="about-section">
+          <h2>Why these words are shared</h2>
+          <div class="about-prose">
+            <p>For centuries, Chinese characters were the shared writing system of East Asia. Korea, Japan, and Vietnam read and
+               wrote Classical Chinese, and borrowed thousands of words along with the characters, each pronouncing them in its own
+               way. The flow ran in more than one direction: in the 19th century, Japanese scholars coined words for new ideas from
+               old characters, and those words spread back to China, Korea, and Vietnam.</p>
+            <p>Today Korean is written mostly in Hangul and Vietnamese in the Latin alphabet, but the words remain. Write them in
+               characters again and they line up across all four languages.</p>
+          </div>
+          <div class="about-why">
+            <h3>Why Korean is the starting point</h3>
+            <p>Korean is the language I know best; I don't speak Chinese, Japanese, or Vietnamese. So the site works the way I
+               wanted to explore myself: start from a Korean word, then follow it outward to see which languages share it, how it
+               sounds there, and whether it still means the same thing. Everything is explained in English, for English speakers
+               and for people who know some Korean and wonder where its words come from.</p>
+          </div>
+          <div class="about-example">
+            <div><small>Korean</small><b lang="ko">경제</b><span><span lang="ko">經濟</span> · gyeongje</span></div>
+            <div><small class="ink-z">Mandarin</small><b lang="zh-Hans">经济</b><span>jīngjì</span></div>
+            <div><small class="ink-z">Cantonese</small><b lang="zh-Hant">經濟</b><span>ging1 zai3</span></div>
+            <div><small class="ink-j">Japanese</small><b lang="ja">経済</b><span><span lang="ja">けいざい</span> · keizai</span></div>
+            <div><small class="ink-v">Vietnamese</small><b lang="vi">kinh tế</b><span lang="zh-Hant">經濟</span></div>
+          </div>
+          <p class="about-caption">"Economy": a classical phrase given its modern meaning in Japan, then taken up by all three neighbours.</p>
+          <p class="about-note"><b>Same characters, not always the same meaning.</b> 가족 家族 is "family" in Korean, Chinese, and
+             Japanese, but "extended family, clan" in Vietnamese. A word's page shows each meaning side by side.</p>
+        </section>
+
+        <!-- Which words: the 35,411 checked, the share that made it in, and how many languages share them -->
+        <section id="about-words" class="about-section">
+          <h2>What's here</h2>
+          <div class="about-funnel">
+            <div class="about-fbar" role="img" aria-label="Of 35,411 Korean Hanja words checked, 21,838 are shared and 13,573 are not">
+              <div class="f-in" style="width:61.7%">21,838 shared · shown here</div>
+              <div class="f-out" style="width:38.3%">13,573 not shared</div>
+            </div>
+            <p class="about-flab">35,411 Korean words written with Hanja, checked against Chinese, Japanese, and Vietnamese dictionaries</p>
+            <div class="about-fbar about-fsub" role="img" aria-label="Of the 21,838 shared words, 3,350 are in all four languages, 7,516 in three, and 10,972 in two">
+              <div class="f-3" style="width:15.3%">3,350</div>
+              <div class="f-2" style="width:34.4%">7,516</div>
+              <div class="f-1" style="width:50.3%">10,972</div>
+            </div>
+            <p class="about-flab about-fsub"><span>all four languages</span><span>three languages</span><span>two languages</span></p>
+          </div>
+          <p class="about-prose about-small">Common words are the most likely to be shared: 90.8% of everyday words are, against 40.5%
+             of rare ones. A word left out wasn't necessarily invented in Korea; dictionary coverage varies.</p>
+          <p class="about-note"><b>Vietnamese matches are by sound.</b> Words are matched by their Sino-Vietnamese reading (經濟 →
+             kinh tế), so about 2 in 40 are different words that sound alike. A word's page checks Wiktionary to confirm.</p>
+        </section>
+
+        <!-- How to read the two views, shown rather than described -->
+        <section id="about-use" class="about-section">
+          <h2>Reading the site</h2>
+          <div class="about-figs">
+            <figure>
+              <h3>Overview</h3>
+              <img class="about-shot" src="about-overview.jpg" width="440" height="230"
+                   alt="The overview with one word hovered: a pill reads 고행 苦行, penance, 249 words share a character, with lines to each of them">
+              <p class="about-legend"><span><b>Click a block</b> open its words</span><span><b>Hover</b> a word and its relatives</span><span><b>Click</b> select</span>
+                 <span><b>Pinch or ⌘ scroll</b> zoom</span><span><b>Two fingers or drag</b> move</span><span><b>Double-click</b> reset</span></p>
+              <figcaption class="about-caption">The overview opens as seven blocks, one for each group of languages, each as wide as
+                 the number of words it holds. Open one to see its words as dots: a word shared by two or three languages flows
+                 through their colours, and lines join words that share a character.</figcaption>
+            </figure>
+            <figure>
+              <h3>List</h3>
+              <div class="about-cardfig">
+                <div class="card" aria-hidden="true">
+                  <div class="gloss">family</div>
+                  <div class="ko" lang="ko">가족<span class="hj">家族</span></div>
+                  <div class="roman">gajok</div>
+                  <div class="share-bar"><i class="on lang-z"></i><i class="on lang-j"></i><i class="on lang-v"></i></div>
+                </div>
+                <ul class="about-callouts">
+                  <li style="--y:12px">English meaning</li>
+                  <li style="--y:44px">Korean in Hangul, then Hanja</li>
+                  <li style="--y:66px">romanized</li>
+                  <li style="--y:86px">which languages share it: <span class="lang-dot lang-z" title="Chinese"></span><span class="lang-dot lang-j" title="Japanese"></span><span class="lang-dot lang-v" title="Vietnamese"></span></li>
+                </ul>
+              </div>
+              <figcaption class="about-caption">A meaning marked ≈ is borrowed from another language when the Korean dictionaries have none.</figcaption>
+              <p class="about-legend"><span><b>Languages</b> show the words shared by exactly those</span>
+                 <span><b>Search</b> in any language or romanization</span><span><b>Select</b> compare in the side panel</span>
+                 <span><b>Trace its roots</b> or <b>double-click</b> open its page</span>
+                 <span><b>Listen</b> native recordings from <a href="https://lingualibre.org" target="_blank" rel="noopener">Lingua Libre</a> when there are some</span></p>
+            </figure>
+          </div>
+        </section>
+
+        <!-- Terms and sources, side by side in smaller type -->
+        <section id="about-ref" class="about-section">
+          <h2>Reference</h2>
+          <div class="about-ref">
+            <div>
+              <h3 class="about-subhead">Terms</h3>
+              <dl class="about-gloss">
+                <div><dt>Hanja · hànzì · kanji · chữ Hán</dt><dd>The Korean, Chinese, Japanese, and Vietnamese names for Chinese characters.</dd></div>
+                <div><dt>Hangul</dt><dd>The Korean alphabet. Korean is usually written in Hangul today; Hanja show a word's roots.</dd></div>
+                <div><dt>Mandarin, Cantonese</dt><dd>Two spoken varieties of Chinese. Cantonese keeps the old endings -p, -t, -k, so it
+                    often sounds closer to Korean: 學 is <em>hak</em> in Korean, <em>hok</em> in Cantonese, but <em>xué</em> in Mandarin.</dd></div>
+                <div><dt>Pinyin, Jyutping</dt><dd>Romanizations for Mandarin and Cantonese; the number in Jyutping (hok6) marks the tone.</dd></div>
+                <div><dt>Kana</dt><dd>The Japanese syllable alphabets, hiragana and katakana, used here to show how a word is read.</dd></div>
+                <div><dt>Sino-Vietnamese</dt><dd>The Vietnamese way of reading Chinese characters, still behind many words now written in
+                    the Latin-based chữ Quốc ngữ.</dd></div>
+                <div><dt>Tang-era reading</dt><dd>A scholar's reconstruction of how a character sounded in Tang China (618–907), when much
+                    of this vocabulary spread across East Asia. Approximate.</dd></div>
+                <div><dt>Romanization</dt><dd>Revised Romanization for Korean (letter by letter, so some sound changes aren't shown),
+                    pinyin and Jyutping for Chinese, Hepburn romaji for Japanese.</dd></div>
+                <div><dt>Traditional, simplified</dt><dd>Korea and Taiwan keep older forms; mainland China and, for some characters,
+                    Japan use simpler ones (學 → 学).</dd></div>
+              </dl>
+            </div>
+            <div>
+              <h3 class="about-subhead">Sources</h3>
+              <table class="about-src">
+                <thead><tr><th scope="col">For</th><th scope="col">Source</th><th scope="col">License</th></tr></thead>
+                <tbody>
+                  <tr><td>Korean</td><td><a href="https://krdict.korean.go.kr/" target="_blank" rel="noopener">Basic Korean Dictionary</a>
+                      (National Institute of Korean Language), via
+                      <a href="https://github.com/spellcheck-ko/korean-dict-nikl-krdict" target="_blank" rel="noopener">korean-dict-nikl-krdict</a>;
+                      <a href="https://github.com/garfieldnate/kengdic" target="_blank" rel="noopener">kengdic</a>, whose Hanja are less reliable</td>
+                      <td>CC BY-SA 2.0 KR · MPL 2.0 or LGPL</td></tr>
+                  <tr><td class="ink-z">Chinese</td><td><a href="https://cc-cedict.org/" target="_blank" rel="noopener">CC-CEDICT</a>; Cantonese
+                      from <a href="https://github.com/CanCLID/to-jyutping" target="_blank" rel="noopener">to-jyutping</a></td>
+                      <td>CC BY-SA 4.0 · BSD-2-Clause</td></tr>
+                  <tr><td class="ink-j">Japanese</td><td><a href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noopener">JMdict</a>
+                      (Electronic Dictionary Research and Development Group)</td><td>CC BY-SA 4.0</td></tr>
+                  <tr><td class="ink-v">Vietnamese</td><td><a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a> via
+                      <a href="https://kaikki.org/dictionary/Vietnamese/" target="_blank" rel="noopener">Kaikki.org</a> and
+                      <a href="https://github.com/nguyen18/which-dialect" target="_blank" rel="noopener">which-dialect</a>; readings from
+                      <a href="https://github.com/ph0ngp/hanviet-pinyin-words" target="_blank" rel="noopener">hanviet-pinyin-words</a></td>
+                      <td>CC BY-SA 4.0 · MIT</td></tr>
+                  <tr><td>Characters</td><td><a href="https://www.unicode.org/charts/unihan.html" target="_blank" rel="noopener">Unicode Unihan</a>:
+                      meanings, Tang-era readings (from Hugh M. Stimson's <em>T'ang Poetic Vocabulary</em>, 1976), and variant forms
+                      to match 學 and 学, or 敎 and 教</td><td>Unicode</td></tr>
+                  <tr><td>Recordings</td><td><a href="https://lingualibre.org" target="_blank" rel="noopener">Lingua Libre</a> on
+                      <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>, credited to each speaker</td>
+                      <td>Each its own, usually CC BY-SA 4.0</td></tr>
+                                  <tr><td>Word origins (timeline)</td><td><a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a>'s
+                      etymology notes, via <a href="https://kaikki.org/dictionary/" target="_blank" rel="noopener">kaikki.org</a>; sorted into eras
+                      automatically, so a few may be placed wrong</td><td>CC BY-SA 4.0</td></tr>
+                </tbody>
+              </table>
+              <p class="about-fineprint">Meanings are shortened. Matching uses whole words written with the same characters.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script src="words.js?v=20261120q"></script>
+  <script src="characters.js?v=20261120q"></script>
+  <script src="romanize.js?v=20261120q"></script>
+  <script src="recordings.js?v=20261120q"></script>
+  <script src="speech.js?v=20261120q"></script>
+  <script src="timeline.js?v=20261120q"></script>
+  <script src="fonts.js?v=20261120q"></script>
+  <script src="script.js?v=20261120q"></script>
+</body>
+</html>
