@@ -2216,3 +2216,19 @@ body.drawer-open { overflow: hidden; }
 @media (max-width: 640px) {
   body:not(.welcome) #detail:not(.has-word) { display: none; }
 }
+/* Phones: the filters in two fixed rows, so nothing hops between rows from one phone width to the next:
+   "Korean +" and the three language keys across the full width, then the word count on the left and Sort by on the right */
+@media (max-width: 640px) {
+  .filter-row { row-gap: 12px; column-gap: 8px; padding-top: 12px; padding-bottom: 12px; }
+  #groups { flex: 1 1 100%; flex-wrap: nowrap; gap: 7px; }
+  #groups .ko-fixed, #groups .ko-plus { font-size: 13px; line-height: 1; }
+  #groups .ko-plus { margin: 0 1px; }
+  #groups .lang-toggle { flex: 1 1 0; min-width: 0; height: 32px; padding: 0 4px; justify-content: center;
+    font-size: 13px; line-height: 1; white-space: nowrap; }
+  #status { order: 5; flex: 1 1 auto; min-width: 0; padding: 0; text-align: left; font-size: 12.5px; color: #5d574d; line-height: 1; }
+  .sort-menu { order: 6; margin: 0 0 0 auto; }
+  .filter-row .row-break { display: none; }
+}
+@media (max-width: 360px) { #groups .lang-toggle { font-size: 12px; } #groups { gap: 6px; } }
+/* iPhone Safari paints a grey square over anything tapped; the keys have their own press, so it's switched off */
+html { -webkit-tap-highlight-color: transparent; }
